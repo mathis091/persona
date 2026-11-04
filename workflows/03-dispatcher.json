@@ -112,13 +112,13 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Protège le HTML : un titre piégé comme <script>... s'affichera en texte, jamais exécuté\nconst esc = s => String(s ?? '')\n  .replace(/&/g, '&amp;').replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\nconst articles = $json.articles;\n\nconst lignes = articles.map(a => `\n  <tr><td style=\"padding:14px 0;border-bottom:1px solid #eeeeee\">\n    <a href=\"${esc(a.url)}\" style=\"font-size:16px;font-weight:bold;color:#1a56db;text-decoration:none\">${esc(a.title)}</a><br>\n    <span style=\"color:#888888;font-size:12px\">${esc(a.source)}</span><br>\n    <span style=\"color:#444444;font-size:14px\">${esc((a.description ?? '').slice(0, 200))}</span>\n  </td></tr>`).join('');\n\nconst html = `\n<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:auto\">\n  <h1 style=\"color:#111111\">Ta veille cyber du jour</h1>\n  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">${lignes}</table>\n</div>`;\n\nconst text = articles.map(a => `- ${a.title} (${a.source})\\n  ${a.url}`).join('\\n\\n');\n\nreturn { json: {\n  user_id: $json.user_id,\n  email: $json.email,\n  subject: `Ta veille cyber : ${articles.length} articles`,\n  html,\n  text,\n  article_count: articles.length,\n} };"
+        "jsCode": "// Protège le HTML : un titre piégé comme <script>... s'affichera en texte, jamais exécuté\nconst esc = s => String(s ?? '')\n  .replace(/&/g, '&amp;').replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\nconst articles = $json.articles;\n\nconst base = $env.WEBHOOK_URL ?? 'http://localhost:5678/';\nconst lienDesinscription = `${base}webhook/unsubscribe?u=${$json.user_id}&t=${$json.token}`;\n\nconst lignes = articles.map(a => `\n  <tr><td style=\"padding:14px 0;border-bottom:1px solid #eeeeee\">\n    <a href=\"${esc(a.url)}\" style=\"font-size:16px;font-weight:bold;color:#1a56db;text-decoration:none\">${esc(a.title)}</a><br>\n    <span style=\"color:#888888;font-size:12px\">${esc(a.source)}</span><br>\n    <span style=\"color:#444444;font-size:14px\">${esc((a.description ?? '').slice(0, 200))}</span>\n  </td></tr>`).join('');\n\nconst html = `\n<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:auto\">\n  <h1 style=\"color:#111111\">Ta veille cyber du jour</h1>\n  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">${lignes}</table>\n    <p style=\"color:#888888;font-size:12px;margin-top:24px\">\n    Tu reçois cet email car tu t'es inscrit à Persona.\n    <a href=\"${lienDesinscription}\">Se désinscrire</a>\n  </p>\n</div>`;\n\nconst text = articles.map(a => `- ${a.title} (${a.source})\\n  ${a.url}`).join('\\n\\n')  + `\\n\\nSe désinscrire : ${lienDesinscription}`;\n\nreturn { json: {\n  user_id: $json.user_id,\n  email: $json.email,\n  subject: `Ta veille cyber : ${articles.length} articles`,\n  html,\n  text,\n  article_count: articles.length,\n} };"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
-        -176
+        880,
+        -192
       ],
       "id": "3a03480c-b641-4d86-a9bf-9a5647db1a04",
       "name": "Construire l'email"
@@ -138,7 +138,7 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        896,
+        1088,
         -192
       ],
       "id": "09b8a9fa-c138-4b9b-ba4c-e64e589c94ac",
@@ -162,7 +162,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        1120,
+        1312,
         -192
       ],
       "id": "f20f5420-3159-437a-b780-fb0b9129675f",
@@ -171,6 +171,27 @@
         "postgres": {
           "id": "QF1JMMOGx3g3uhIv",
           "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "value": "={{ $json.user_id }}",
+        "dataPropertyName": "token"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        688,
+        -192
+      ],
+      "id": "81bfbec4-14c1-4dc9-8642-f7f8311a46c6",
+      "name": "Crypto",
+      "credentials": {
+        "crypto": {
+          "id": "b0ScCVmsOLColZzd",
+          "name": "Crypto account"
         }
       }
     }
@@ -225,7 +246,7 @@
       "main": [
         [
           {
-            "node": "Construire l'email",
+            "node": "Crypto",
             "type": "main",
             "index": 0
           }
@@ -253,6 +274,17 @@
           }
         ]
       ]
+    },
+    "Crypto": {
+      "main": [
+        [
+          {
+            "node": "Construire l'email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -260,7 +292,11 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "44baa1d7-f8b0-4ad5-9de3-6b38001ae9b8",
+  "versionId": "caaea046-4f45-4a8a-997d-3a0fc2b7da6f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2e0c837135e171c90c4c66692f6a80d64d297c294c8385e4f5f8282e9bc0fea2"
+  },
   "nodeGroups": [],
   "id": "rMNOJbl5Y1v02is0",
   "tags": []
