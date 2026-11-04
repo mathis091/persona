@@ -1,0 +1,234 @@
+{
+  "name": "Persona - 02 Fetch",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const feeds = [\n  { source: 'BleepingComputer',      url: 'https://www.bleepingcomputer.com/feed/' },\n  { source: 'The Hacker News',       url: 'https://feeds.feedburner.com/TheHackersNews' },\n  { source: 'SecurityWeek',          url: 'https://feeds.feedburner.com/securityweek' },\n  { source: 'Dark Reading',          url: 'https://www.darkreading.com/rss.xml' },\n  { source: 'Krebs on Security',     url: 'https://krebsonsecurity.com/feed/' },\n  { source: 'The Register Security', url: 'https://www.theregister.com/security/headlines.atom' },\n];\n\nreturn feeds.map(f => ({ json: f }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        -256
+      ],
+      "id": "56fe73cd-dfff-4909-9c2c-501a07a9529d",
+      "name": "Liste des flux"
+    },
+    {
+      "parameters": {
+        "dataPropertyName": "xml",
+        "options": {
+          "explicitArray": false,
+          "mergeAttrs": true
+        }
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -256
+      ],
+      "id": "b14fef03-8ed1-4d2c-99d7-551d0f5549b8",
+      "name": "XML",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const feeds = $('Liste des flux').all();\nconst maxAge = 48 * 3600 * 1000;\nconst now = Date.now();\n\n// Renvoie le texte, même si le XML l'a rangé dans un objet\nconst texte = v => (typeof v === 'string' ? v : (v && v._) || '');\n// Retire le HTML, les espaces en trop, et coupe à une longueur max\nconst nettoyer = (s, max) => texte(s).replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, max);\n\nconst articles = [];\n\n$input.all().forEach((item, i) => {\n  const source = feeds[i].json.source;\n  const liste = [].concat(item.json.rss?.channel?.item ?? []);\n\n  for (const a of liste) {\n    const date = new Date(texte(a.pubDate));\n    if (isNaN(date) || now - date > maxAge) continue;   // date illisible ou trop vieux\n\n    const url = texte(a.link).trim();\n    if (!/^https?:\\/\\//i.test(url)) continue;           // on n'accepte que http(s)\n\n    const titre = nettoyer(a.title, 300);\n    if (!titre) continue;\n\n    articles.push({ json: {\n      source,\n      url,\n      title: titre,\n      description: nettoyer(a.description, 1000),\n      published_at: date.toISOString(),\n    } });\n  }\n});\n\nreturn articles;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        -256
+      ],
+      "id": "884552f2-3762-49a8-846d-b7a1878625f1",
+      "name": "Normaliser les articles"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO articles (url_hash, url, title, source, description, published_at)\nVALUES (encode(sha256(convert_to($1, 'UTF8')), 'hex'), $1, $2, $3, $4, $5)\nON CONFLICT (url_hash) DO NOTHING",
+        "options": {
+          "queryReplacement": "={{ [$json.url, $json.title, $json.source, $json.description, $json.published_at] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        832,
+        -256
+      ],
+      "id": "6418c026-6c37-414f-abec-793bebe8b43b",
+      "name": "Enregistrer (sans doublon)",
+      "credentials": {
+        "postgres": {
+          "id": "QF1JMMOGx3g3uhIv",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM articles WHERE published_at < now() - interval '3 days'",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        -64,
+        80
+      ],
+      "id": "880da046-b247-4509-a7bd-7e8aa7ee6c4b",
+      "name": "Purger les vieux articles",
+      "credentials": {
+        "postgres": {
+          "id": "QF1JMMOGx3g3uhIv",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        -256
+      ],
+      "id": "dd35ab81-886a-4d39-9777-b5384f2b8c8d",
+      "name": "Test manuel"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -288,
+        80
+      ],
+      "id": "fe779a77-ce3e-4148-a537-6a18f78db84d",
+      "name": "Toutes les 30 min"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "xml"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        -256
+      ],
+      "id": "7e086e7f-25e0-439e-8da3-79f0fcffe351",
+      "name": "Télécharger le flux",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Liste des flux": {
+      "main": [
+        [
+          {
+            "node": "Télécharger le flux",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XML": {
+      "main": [
+        [
+          {
+            "node": "Normaliser les articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser les articles": {
+      "main": [
+        [
+          {
+            "node": "Enregistrer (sans doublon)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test manuel": {
+      "main": [
+        [
+          {
+            "node": "Liste des flux",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Purger les vieux articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Toutes les 30 min": {
+      "main": [
+        [
+          {
+            "node": "Purger les vieux articles",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Liste des flux",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Télécharger le flux": {
+      "main": [
+        [
+          {
+            "node": "XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cecd71d4-2a14-4589-9d01-9134ed0e8474",
+  "nodeGroups": [],
+  "id": "j08b5Z6KGjzpzgIN",
+  "tags": []
+}
