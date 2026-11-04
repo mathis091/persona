@@ -187,7 +187,7 @@
         -192
       ],
       "id": "81bfbec4-14c1-4dc9-8642-f7f8311a46c6",
-      "name": "Crypto",
+      "name": "Signer le lien",
       "credentials": {
         "crypto": {
           "id": "b0ScCVmsOLColZzd",
@@ -246,7 +246,7 @@
       "main": [
         [
           {
-            "node": "Crypto",
+            "node": "Signer le lien",
             "type": "main",
             "index": 0
           }
@@ -275,7 +275,7 @@
         ]
       ]
     },
-    "Crypto": {
+    "Signer le lien": {
       "main": [
         [
           {
