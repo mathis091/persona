@@ -1,5 +1,5 @@
 {
-  "name": "03-dispatcher",
+  "name": "Persona - 03 Dispatcher",
   "nodes": [
     {
       "parameters": {},
@@ -166,7 +166,7 @@
         -192
       ],
       "id": "f20f5420-3159-437a-b780-fb0b9129675f",
-      "name": "Execute a SQL query",
+      "name": "Marquer comme envoyé",
       "credentials": {
         "postgres": {
           "id": "QF1JMMOGx3g3uhIv",
@@ -247,7 +247,7 @@
       "main": [
         [
           {
-            "node": "Execute a SQL query",
+            "node": "Marquer comme envoyé",
             "type": "main",
             "index": 0
           }
@@ -260,11 +260,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "ac4467c9-4053-4e07-b352-94b6b9b7a399",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "2e0c837135e171c90c4c66692f6a80d64d297c294c8385e4f5f8282e9bc0fea2"
-  },
+  "versionId": "44baa1d7-f8b0-4ad5-9de3-6b38001ae9b8",
   "nodeGroups": [],
   "id": "rMNOJbl5Y1v02is0",
   "tags": []
