@@ -293,10 +293,6 @@
     "binaryMode": "separate"
   },
   "versionId": "caaea046-4f45-4a8a-997d-3a0fc2b7da6f",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "2e0c837135e171c90c4c66692f6a80d64d297c294c8385e4f5f8282e9bc0fea2"
-  },
   "nodeGroups": [],
   "id": "rMNOJbl5Y1v02is0",
   "tags": []
