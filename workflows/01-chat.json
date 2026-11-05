@@ -1,0 +1,424 @@
+{
+  "name": "01-chat",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Persona. please send your email here.",
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -160,
+        16
+      ],
+      "id": "063026c7-f7a7-4b55-a684-a15d36e4d5bd",
+      "name": "When chat message received",
+      "webhookId": "e4da49cb-1dd5-44af-af4a-5bcf6eb4d2e9"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Message : texte brut, sans caracteres de controle, 1000 caracteres max\nconst message = String($json.chatInput ?? '')\n  .replace(/[\\u0000-\\u001F\\u007F]/g, ' ')\n  .trim()\n  .slice(0, 1000);\n\n// sessionId : fourni par le navigateur, donc non fiable -> on valide son format\nconst sessionId = String($json.sessionId ?? '');\nconst invalid = !/^[A-Za-z0-9_-]{8,128}$/.test(sessionId) || message === '';\n\nreturn { json: { sessionId, message, invalid } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        16
+      ],
+      "id": "00b2498f-0de4-4af6-aa66-8cfad1557c95",
+      "name": "Clean entry"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "088bbb0c-348d-461d-9c9c-92c59adce728",
+              "leftValue": "={{ $json.invalid }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        288,
+        16
+      ],
+      "id": "9ff9124f-23bb-4ddb-a5e7-2ba8c4ab545a",
+      "name": "If valid entry"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH ins AS (INSERT INTO rate_events (key) VALUES ($1))\nSELECT count(*)::int + 1 AS n\nFROM rate_events\nWHERE key = $1 AND at > now() - interval '1 minute';",
+        "options": {
+          "queryReplacement": "={{ $json.sessionId }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        528,
+        0
+      ],
+      "id": "c64b7b7c-62e3-495d-8096-dec05f6e4b32",
+      "name": "Rate-limit chat",
+      "credentials": {
+        "postgres": {
+          "id": "WJWpvk7OrXfPFcp4",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO sessions (session_id) VALUES ($1)\nON CONFLICT (session_id) DO UPDATE SET session_id = EXCLUDED.session_id\nRETURNING\n  session_id,\n  CASE WHEN expires_at < now() THEN 'anonymous' ELSE status  END AS status,\n  CASE WHEN expires_at < now() THEN NULL        ELSE user_id END AS user_id,\n  email, code_expires_at, attempts;",
+        "options": {
+          "queryReplacement": "={{ $('Clean entry').item.json.sessionId }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        992,
+        -16
+      ],
+      "id": "1435f281-3e36-4956-af5d-dba1849e81c8",
+      "name": "Get or create session",
+      "credentials": {
+        "postgres": {
+          "id": "WJWpvk7OrXfPFcp4",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "anonymous",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a186cc7a-ff5a-4748-a1d6-cd0f3e9c8006"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "anonymous"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "cf5298ff-026b-4932-85b8-7fd69f6dd2fd",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "awaiting_code",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "awaiting_code"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "56127a74-b853-4c14-8f11-8fb4149b82b4",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "awaiting_consent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "awaiting_consent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "df15eaaa-e760-4be2-8632-11ff3fd527bd",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "authenticated",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "authenticated"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1248,
+        -64
+      ],
+      "id": "b76d9b0e-c7c3-4f91-bfb6-f844dc342ccb",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7e4a9716-92fc-4a94-b6a1-e50734232e10",
+              "leftValue": "={{ $json.n }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        752,
+        0
+      ],
+      "id": "43148b7b-0ed9-4266-80a7-3f0aea12a26f",
+      "name": "If not ratelimit"
+    },
+    {
+      "parameters": {
+        "message": "Invalid message.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        528,
+        160
+      ],
+      "id": "c7026d27-700b-45e9-8627-5e97a21a9e22",
+      "name": "Reply invalid",
+      "webhookId": "5c799d58-caa7-4db9-9ac8-34fbfad1c530"
+    },
+    {
+      "parameters": {
+        "message": "Calm down, retry in one minute.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        992,
+        160
+      ],
+      "id": "49a1420c-5cf8-4917-a8ae-a2040a8e75f1",
+      "name": "Reply rate-limited",
+      "webhookId": "5c799d58-caa7-4db9-9ac8-34fbfad1c530"
+    },
+    {
+      "parameters": {
+        "message": "Error, please retry.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1440,
+        336
+      ],
+      "id": "14449245-9a14-4776-95f9-919e36a4a75c",
+      "name": "Reply error",
+      "webhookId": "1b50fc51-e679-407f-a9f8-57c5717fea94"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Clean entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean entry": {
+      "main": [
+        [
+          {
+            "node": "If valid entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If valid entry": {
+      "main": [
+        [
+          {
+            "node": "Rate-limit chat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rate-limit chat": {
+      "main": [
+        [
+          {
+            "node": "If not ratelimit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get or create session": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "node": "Reply error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If not ratelimit": {
+      "main": [
+        [
+          {
+            "node": "Get or create session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply rate-limited",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cc2ea3eb-d5e1-4c2d-9ee1-1e8fc5f20626",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
+  },
+  "nodeGroups": [],
+  "id": "WHUVXNDIjeBCEjGv",
+  "tags": []
+}
