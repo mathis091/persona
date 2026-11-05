@@ -16,24 +16,21 @@ CREATE TABLE users (
 -- Un email = un compte, sans tenir compte des majuscules
 CREATE UNIQUE INDEX users_email_unique ON users (lower(email));
 
--- Codes de connexion a usage unique (on stocke le hash, jamais le code)
-CREATE TABLE login_codes (
-    id          BIGSERIAL PRIMARY KEY,
-    session_id  TEXT NOT NULL,
-    email       TEXT NOT NULL,
-    code_hash   TEXT NOT NULL,
-    expires_at  TIMESTAMPTZ NOT NULL,
-    attempts    INT NOT NULL DEFAULT 0,             -- bloque apres 5 essais
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX login_codes_session ON login_codes (session_id);
-
--- Une session de chat connectee = un user. C'est CETTE table qui dit qui parle, jamais l'IA.
+-- Une ligne par conversation de chat = machine a etats de l'authentification.
+-- Le statut n'est modifie QUE par le workflow, jamais par l'IA. C'est CETTE table qui dit qui parle.
 CREATE TABLE sessions (
-    session_id  TEXT PRIMARY KEY,                   -- sessionId du Chat Trigger
-    user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    expires_at  TIMESTAMPTZ NOT NULL,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    session_id      TEXT PRIMARY KEY,               -- sessionId du Chat Trigger
+    status          TEXT NOT NULL DEFAULT 'anonymous'
+                    CHECK (status IN ('anonymous', 'awaiting_code', 'awaiting_consent', 'authenticated')),
+    email           TEXT,                           -- email en cours de verification
+    code_hash       TEXT,                           -- HMAC du code, jamais le code en clair
+    code_expires_at TIMESTAMPTZ,
+    attempts        INT NOT NULL DEFAULT 0,         -- bloque apres 5 essais
+    user_id         UUID REFERENCES users(id) ON DELETE CASCADE,
+    expires_at      TIMESTAMPTZ NOT NULL DEFAULT now() + interval '24 hours',
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    -- Garde-fou : impossible d'etre "authenticated" sans user
+    CHECK (status <> 'authenticated' OR user_id IS NOT NULL)
 );
 
 CREATE TABLE articles (
