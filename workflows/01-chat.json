@@ -308,6 +308,216 @@
       "id": "14449245-9a14-4776-95f9-919e36a4a75c",
       "name": "Reply error",
       "webhookId": "1b50fc51-e679-407f-a9f8-57c5717fea94"
+    },
+    {
+      "parameters": {
+        "jsCode": "// On attend uniquement une adresse email, normalisée en minuscules\nconst email = $('Clean entry').item.json.message.toLowerCase();\n\n// Volontairement simple : quelque chose@domaine.extension, 254 caractères max (limite RFC)\nconst isEmail = email.length <= 254\n  && /^[^\\s@,;<>\"']+@[^\\s@,;<>\"']+\\.[a-z]{2,}$/.test(email);\n\nreturn { json: { email, isEmail } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1728,
+        -352
+      ],
+      "id": "e34f4ca0-55d8-4905-a688-b4dd2fc40485",
+      "name": "Detect email"
+    },
+    {
+      "parameters": {
+        "message": "Bienvenue sur Persona 👋 Pour te connecter ou créer ton compte, envoie uniquement ton adresse email. Elle sert seulement à te connecter et à t'envoyer ta newsletter.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        2176,
+        -208
+      ],
+      "id": "78232c62-0532-454d-8864-633153d996f7",
+      "name": "Reply welcome",
+      "webhookId": "e1311ca2-4270-45b3-8907-df448b58c159"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH ins AS (INSERT INTO rate_events (key) VALUES ($1))\nSELECT count(*)::int + 1 AS n\nFROM rate_events\nWHERE key = $1 AND at > now() - interval '15 minutes';",
+        "options": {
+          "queryReplacement": "={{ $('Detect email').item.json.email }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2176,
+        -368
+      ],
+      "id": "b0655aaf-95b2-4768-b9f6-86af405b18f8",
+      "name": "Rate-limit code",
+      "credentials": {
+        "postgres": {
+          "id": "WJWpvk7OrXfPFcp4",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "Trop de demandes de code pour cette adresse. Réessaie dans 15 minutes.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        2624,
+        -208
+      ],
+      "id": "a47288a0-ee94-477c-8449-86549ceecb4f",
+      "name": "Reply too many codes",
+      "webhookId": "bedcdfdb-4b2c-4bbe-95a9-1a5cc77f9312"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.PERSONA_SIGNING_SECRET;\nif (!secret) throw new Error('PERSONA_SIGNING_SECRET manquant dans le .env');\n\n// Code à 6 chiffres, tiré par un générateur cryptographique (Math.random est prévisible)\nconst code = crypto.randomInt(0, 1000000).toString().padStart(6, '0');\n\n// On ne stockera que le HMAC : sans le secret, impossible de retrouver le code depuis la base\nconst codeHash = crypto.createHmac('sha256', secret).update(code).digest('hex');\n\nreturn { json: {\n  sessionId: $('Clean entry').item.json.sessionId,\n  email: $('Detect email').item.json.email,\n  code,\n  codeHash,\n} };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2624,
+        -464
+      ],
+      "id": "bebccdf0-a340-4bed-a33a-e66f9dbed211",
+      "name": "Generate code"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE sessions SET\n  status          = 'awaiting_code',\n  email           = $2,\n  code_hash       = $3,\n  code_expires_at = now() + interval '10 minutes',\n  attempts        = 0,\n  user_id         = NULL,\n  expires_at      = now() + interval '24 hours'\nWHERE session_id = $1",
+        "options": {
+          "queryReplacement": "={{ [ $json.sessionId, $json.email, $json.codeHash ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2848,
+        -464
+      ],
+      "id": "814acb01-067a-4705-b6ad-115a821dc118",
+      "name": "Save code",
+      "credentials": {
+        "postgres": {
+          "id": "WJWpvk7OrXfPFcp4",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "Persona <no-reply@persona.local>",
+        "toEmail": "={{ $('Generate code').item.json.email }}",
+        "subject": "Persona verification code",
+        "html": "=Ton code de connexion : {{ $('Generate code').item.json.code }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3072,
+        -464
+      ],
+      "id": "bd9a2136-c766-404a-b0a3-93925a27910a",
+      "name": "Send an Email",
+      "webhookId": "8dc583b9-2185-44b1-a124-34b2370a179b",
+      "credentials": {
+        "smtp": {
+          "id": "OiNjtz1rMXVhfCJB",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "Si cette adresse est valide, un code à 6 chiffres vient de t'être envoyé. Tape-le ici (valable 10 min), ou « annuler » pour recommencer.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        3296,
+        -464
+      ],
+      "id": "3cfb3e07-8072-4463-b700-9a4c05c4d533",
+      "name": "Reply code sent",
+      "webhookId": "29426d26-c72e-411e-bcd8-a16baa8fd6c0"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9bd82fb2-685b-4d51-8221-203423b3014e",
+              "leftValue": "={{ $json.isEmail }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1952,
+        -352
+      ],
+      "id": "036d5620-0a9c-437b-b4ca-de8301b34dac",
+      "name": "If is email"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f07f8e92-9dcb-4ba4-a77b-4669feffd0e5",
+              "leftValue": "={{ $json.n }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2400,
+        -368
+      ],
+      "id": "3163dc05-0fa0-4793-b56f-4aaa21162a7f",
+      "name": "If code allowed"
     }
   ],
   "pinData": {},
@@ -376,7 +586,13 @@
     },
     "Switch": {
       "main": [
-        [],
+        [
+          {
+            "node": "Detect email",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [],
         [],
         [],
@@ -406,6 +622,97 @@
           }
         ]
       ]
+    },
+    "Detect email": {
+      "main": [
+        [
+          {
+            "node": "If is email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rate-limit code": {
+      "main": [
+        [
+          {
+            "node": "If code allowed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate code": {
+      "main": [
+        [
+          {
+            "node": "Save code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save code": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email": {
+      "main": [
+        [
+          {
+            "node": "Reply code sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If is email": {
+      "main": [
+        [
+          {
+            "node": "Rate-limit code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply welcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If code allowed": {
+      "main": [
+        [
+          {
+            "node": "Generate code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply too many codes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -413,7 +720,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "cc2ea3eb-d5e1-4c2d-9ee1-1e8fc5f20626",
+  "versionId": "a1792fa7-a63a-4120-8c05-7412e176a1d1",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
