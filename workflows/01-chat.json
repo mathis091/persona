@@ -1,0 +1,731 @@
+{
+  "name": "01-chat",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Persona. please send your email here.",
+        "options": {
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -160,
+        16
+      ],
+      "id": "063026c7-f7a7-4b55-a684-a15d36e4d5bd",
+      "name": "When chat message received",
+      "webhookId": "e4da49cb-1dd5-44af-af4a-5bcf6eb4d2e9"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Message : texte brut, sans caracteres de controle, 1000 caracteres max\nconst message = String($json.chatInput ?? '')\n  .replace(/[\\u0000-\\u001F\\u007F]/g, ' ')\n  .trim()\n  .slice(0, 1000);\n\n// sessionId : fourni par le navigateur, donc non fiable -> on valide son format\nconst sessionId = String($json.sessionId ?? '');\nconst invalid = !/^[A-Za-z0-9_-]{8,128}$/.test(sessionId) || message === '';\n\nreturn { json: { sessionId, message, invalid } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        16
+      ],
+      "id": "00b2498f-0de4-4af6-aa66-8cfad1557c95",
+      "name": "Clean entry"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "088bbb0c-348d-461d-9c9c-92c59adce728",
+              "leftValue": "={{ $json.invalid }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        288,
+        16
+      ],
+      "id": "9ff9124f-23bb-4ddb-a5e7-2ba8c4ab545a",
+      "name": "If valid entry"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH ins AS (INSERT INTO rate_events (key) VALUES ($1))\nSELECT count(*)::int + 1 AS n\nFROM rate_events\nWHERE key = $1 AND at > now() - interval '1 minute';",
+        "options": {
+          "queryReplacement": "={{ $json.sessionId }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        528,
+        0
+      ],
+      "id": "c64b7b7c-62e3-495d-8096-dec05f6e4b32",
+      "name": "Rate-limit chat",
+      "credentials": {
+        "postgres": {
+          "id": "WJWpvk7OrXfPFcp4",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO sessions (session_id) VALUES ($1)\nON CONFLICT (session_id) DO UPDATE SET session_id = EXCLUDED.session_id\nRETURNING\n  session_id,\n  CASE WHEN expires_at < now() THEN 'anonymous' ELSE status  END AS status,\n  CASE WHEN expires_at < now() THEN NULL        ELSE user_id END AS user_id,\n  email, code_expires_at, attempts;",
+        "options": {
+          "queryReplacement": "={{ $('Clean entry').item.json.sessionId }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        992,
+        -16
+      ],
+      "id": "1435f281-3e36-4956-af5d-dba1849e81c8",
+      "name": "Get or create session",
+      "credentials": {
+        "postgres": {
+          "id": "WJWpvk7OrXfPFcp4",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "anonymous",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a186cc7a-ff5a-4748-a1d6-cd0f3e9c8006"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "anonymous"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "cf5298ff-026b-4932-85b8-7fd69f6dd2fd",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "awaiting_code",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "awaiting_code"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "56127a74-b853-4c14-8f11-8fb4149b82b4",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "awaiting_consent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "awaiting_consent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "df15eaaa-e760-4be2-8632-11ff3fd527bd",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "authenticated",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "authenticated"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1248,
+        -64
+      ],
+      "id": "b76d9b0e-c7c3-4f91-bfb6-f844dc342ccb",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7e4a9716-92fc-4a94-b6a1-e50734232e10",
+              "leftValue": "={{ $json.n }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        752,
+        0
+      ],
+      "id": "43148b7b-0ed9-4266-80a7-3f0aea12a26f",
+      "name": "If not ratelimit"
+    },
+    {
+      "parameters": {
+        "message": "Invalid message.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        528,
+        160
+      ],
+      "id": "c7026d27-700b-45e9-8627-5e97a21a9e22",
+      "name": "Reply invalid",
+      "webhookId": "5c799d58-caa7-4db9-9ac8-34fbfad1c530"
+    },
+    {
+      "parameters": {
+        "message": "Calm down, retry in one minute.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        992,
+        160
+      ],
+      "id": "49a1420c-5cf8-4917-a8ae-a2040a8e75f1",
+      "name": "Reply rate-limited",
+      "webhookId": "5c799d58-caa7-4db9-9ac8-34fbfad1c530"
+    },
+    {
+      "parameters": {
+        "message": "Error, please retry.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1440,
+        336
+      ],
+      "id": "14449245-9a14-4776-95f9-919e36a4a75c",
+      "name": "Reply error",
+      "webhookId": "1b50fc51-e679-407f-a9f8-57c5717fea94"
+    },
+    {
+      "parameters": {
+        "jsCode": "// On attend uniquement une adresse email, normalisée en minuscules\nconst email = $('Clean entry').item.json.message.toLowerCase();\n\n// Volontairement simple : quelque chose@domaine.extension, 254 caractères max (limite RFC)\nconst isEmail = email.length <= 254\n  && /^[^\\s@,;<>\"']+@[^\\s@,;<>\"']+\\.[a-z]{2,}$/.test(email);\n\nreturn { json: { email, isEmail } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1728,
+        -352
+      ],
+      "id": "e34f4ca0-55d8-4905-a688-b4dd2fc40485",
+      "name": "Detect email"
+    },
+    {
+      "parameters": {
+        "message": "Bienvenue sur Persona 👋 Pour te connecter ou créer ton compte, envoie uniquement ton adresse email. Elle sert seulement à te connecter et à t'envoyer ta newsletter.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        2176,
+        -208
+      ],
+      "id": "78232c62-0532-454d-8864-633153d996f7",
+      "name": "Reply welcome",
+      "webhookId": "e1311ca2-4270-45b3-8907-df448b58c159"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH ins AS (INSERT INTO rate_events (key) VALUES ($1))\nSELECT count(*)::int + 1 AS n\nFROM rate_events\nWHERE key = $1 AND at > now() - interval '15 minutes';",
+        "options": {
+          "queryReplacement": "={{ $('Detect email').item.json.email }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2176,
+        -368
+      ],
+      "id": "b0655aaf-95b2-4768-b9f6-86af405b18f8",
+      "name": "Rate-limit code",
+      "credentials": {
+        "postgres": {
+          "id": "WJWpvk7OrXfPFcp4",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "Trop de demandes de code pour cette adresse. Réessaie dans 15 minutes.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        2624,
+        -208
+      ],
+      "id": "a47288a0-ee94-477c-8449-86549ceecb4f",
+      "name": "Reply too many codes",
+      "webhookId": "bedcdfdb-4b2c-4bbe-95a9-1a5cc77f9312"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const crypto = require('crypto');\n\nconst secret = $env.PERSONA_SIGNING_SECRET;\nif (!secret) throw new Error('PERSONA_SIGNING_SECRET manquant dans le .env');\n\n// Code à 6 chiffres, tiré par un générateur cryptographique (Math.random est prévisible)\nconst code = crypto.randomInt(0, 1000000).toString().padStart(6, '0');\n\n// On ne stockera que le HMAC : sans le secret, impossible de retrouver le code depuis la base\nconst codeHash = crypto.createHmac('sha256', secret).update(code).digest('hex');\n\nreturn { json: {\n  sessionId: $('Clean entry').item.json.sessionId,\n  email: $('Detect email').item.json.email,\n  code,\n  codeHash,\n} };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2624,
+        -464
+      ],
+      "id": "bebccdf0-a340-4bed-a33a-e66f9dbed211",
+      "name": "Generate code"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE sessions SET\n  status          = 'awaiting_code',\n  email           = $2,\n  code_hash       = $3,\n  code_expires_at = now() + interval '10 minutes',\n  attempts        = 0,\n  user_id         = NULL,\n  expires_at      = now() + interval '24 hours'\nWHERE session_id = $1",
+        "options": {
+          "queryReplacement": "={{ [ $json.sessionId, $json.email, $json.codeHash ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2848,
+        -464
+      ],
+      "id": "814acb01-067a-4705-b6ad-115a821dc118",
+      "name": "Save code",
+      "credentials": {
+        "postgres": {
+          "id": "WJWpvk7OrXfPFcp4",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "Persona <no-reply@persona.local>",
+        "toEmail": "={{ $('Generate code').item.json.email }}",
+        "subject": "Persona verification code",
+        "html": "=Ton code de connexion : {{ $('Generate code').item.json.code }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3072,
+        -464
+      ],
+      "id": "bd9a2136-c766-404a-b0a3-93925a27910a",
+      "name": "Send an Email",
+      "webhookId": "8dc583b9-2185-44b1-a124-34b2370a179b",
+      "credentials": {
+        "smtp": {
+          "id": "OiNjtz1rMXVhfCJB",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "Si cette adresse est valide, un code à 6 chiffres vient de t'être envoyé. Tape-le ici (valable 10 min), ou « annuler » pour recommencer.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        3296,
+        -464
+      ],
+      "id": "3cfb3e07-8072-4463-b700-9a4c05c4d533",
+      "name": "Reply code sent",
+      "webhookId": "29426d26-c72e-411e-bcd8-a16baa8fd6c0"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9bd82fb2-685b-4d51-8221-203423b3014e",
+              "leftValue": "={{ $json.isEmail }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1952,
+        -352
+      ],
+      "id": "036d5620-0a9c-437b-b4ca-de8301b34dac",
+      "name": "If is email"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f07f8e92-9dcb-4ba4-a77b-4669feffd0e5",
+              "leftValue": "={{ $json.n }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2400,
+        -368
+      ],
+      "id": "3163dc05-0fa0-4793-b56f-4aaa21162a7f",
+      "name": "If code allowed"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Clean entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean entry": {
+      "main": [
+        [
+          {
+            "node": "If valid entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If valid entry": {
+      "main": [
+        [
+          {
+            "node": "Rate-limit chat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rate-limit chat": {
+      "main": [
+        [
+          {
+            "node": "If not ratelimit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get or create session": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Detect email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [],
+        [],
+        [
+          {
+            "node": "Reply error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If not ratelimit": {
+      "main": [
+        [
+          {
+            "node": "Get or create session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply rate-limited",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect email": {
+      "main": [
+        [
+          {
+            "node": "If is email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rate-limit code": {
+      "main": [
+        [
+          {
+            "node": "If code allowed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate code": {
+      "main": [
+        [
+          {
+            "node": "Save code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save code": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email": {
+      "main": [
+        [
+          {
+            "node": "Reply code sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If is email": {
+      "main": [
+        [
+          {
+            "node": "Rate-limit code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply welcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If code allowed": {
+      "main": [
+        [
+          {
+            "node": "Generate code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply too many codes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a1792fa7-a63a-4120-8c05-7412e176a1d1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
+  },
+  "nodeGroups": [],
+  "id": "WHUVXNDIjeBCEjGv",
+  "tags": []
+}
