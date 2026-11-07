@@ -17,6 +17,8 @@ services:
       # Le noeud Code peut lire les variables d'environnement (utile pour la cle de signature)
       - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
       - PERSONA_SIGNING_SECRET=${PERSONA_SIGNING_SECRET}
+      # Le noeud Code peut utiliser le module crypto (codes de connexion aleatoires + HMAC)
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
     volumes:
       - n8n_data:/home/node/.n8n
     depends_on:
