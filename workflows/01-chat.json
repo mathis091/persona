@@ -316,8 +316,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2224,
-        -560
+        2608,
+        -912
       ],
       "id": "24bef036-4005-4a15-86ed-7e6f164f4bbc",
       "name": "Detect email"
@@ -330,8 +330,8 @@
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
       "position": [
-        2672,
-        -416
+        3056,
+        -768
       ],
       "id": "afe089e8-9fa3-44e8-86a2-cbfafbcbd485",
       "name": "Reply welcome",
@@ -348,8 +348,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        2672,
-        -576
+        3056,
+        -928
       ],
       "id": "555bfaba-1b7e-48ac-8053-88e2a0e31b1f",
       "name": "Rate-limit code",
@@ -368,8 +368,8 @@
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
       "position": [
-        3120,
-        -416
+        3504,
+        -768
       ],
       "id": "8fd9ee74-6adf-48e4-9991-63bcd800e434",
       "name": "Reply too many codes",
@@ -383,8 +383,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3120,
-        -672
+        3504,
+        -1024
       ],
       "id": "9896f77c-0598-4c64-b3ee-1e4a030315f5",
       "name": "Generate code"
@@ -400,8 +400,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        3344,
-        -672
+        3728,
+        -1024
       ],
       "id": "bb159363-d205-4b42-9cec-2160b83ce40f",
       "name": "Save code",
@@ -425,8 +425,8 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        3568,
-        -672
+        3952,
+        -1024
       ],
       "id": "f7f40802-45cd-4610-8574-2be44dc5278e",
       "name": "Send an Email",
@@ -446,8 +446,8 @@
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
       "position": [
-        3792,
-        -672
+        4176,
+        -1024
       ],
       "id": "900ede86-8ace-4b73-9a8e-990f2d628d47",
       "name": "Reply code sent",
@@ -480,8 +480,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        2448,
-        -560
+        2832,
+        -912
       ],
       "id": "8e858550-b749-4f15-8b81-e2f6abdd0101",
       "name": "If is email"
@@ -513,8 +513,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        2896,
-        -576
+        3280,
+        -928
       ],
       "id": "3fba7f8b-9e4f-42e2-a2ed-24c7cb460d50",
       "name": "If code allowed"
@@ -527,8 +527,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1872,
-        240
+        2256,
+        -112
       ],
       "id": "7b3dc83d-05e3-4cfe-acd0-9533016537e2",
       "name": "Parse code input"
@@ -541,8 +541,8 @@
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
       "position": [
-        2448,
-        432
+        2832,
+        64
       ],
       "id": "cdf72501-056c-4325-8424-df30a1117df4",
       "name": "Reply enter code",
@@ -556,8 +556,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2672,
-        64
+        3056,
+        -288
       ],
       "id": "45efccfb-2d51-4d6f-aebe-34c9a4bd07d3",
       "name": "Verify code"
@@ -645,8 +645,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        2896,
-        48
+        3280,
+        -304
       ],
       "id": "59a18fa5-b7c1-4566-8b3c-b72460748c6a",
       "name": "Switch result"
@@ -659,8 +659,8 @@
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
       "position": [
-        3232,
-        64
+        3616,
+        -288
       ],
       "id": "2ee35422-90ce-4a2f-b16f-8a54b75d1ce7",
       "name": "Reply wrong code",
@@ -677,8 +677,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        3232,
-        256
+        3616,
+        -96
       ],
       "id": "84f9620c-1b35-4117-bfb6-1617877aa0b7",
       "name": "Reset session",
@@ -697,8 +697,8 @@
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
       "position": [
-        3456,
-        256
+        3840,
+        -96
       ],
       "id": "90b0791f-32c2-4816-b639-e93ef7af4c3f",
       "name": "Reply reset",
@@ -707,7 +707,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH u AS (\n  SELECT id FROM users\n  WHERE lower(email) = (SELECT lower(email) FROM sessions WHERE session_id = $1)\n)\nUPDATE sessions SET\n  status          = CASE WHEN (SELECT id FROM u) IS NULL THEN 'awaiting_consent' ELSE 'authenticated' END,\n  user_id         = (SELECT id FROM u),\n  code_hash       = NULL,\n  code_expires_at = NULL,\n  attempts        = 0,\n  expires_at      = now() + interval '24 hours'\nWHERE session_id = $1 AND status = 'awaiting_code'\nRETURNING status;",
+        "query": "WITH u AS (\n  SELECT id FROM users\n  WHERE lower(email) = (SELECT lower(email) FROM sessions WHERE session_id = $1)\n)\nUPDATE sessions SET\n  status          = CASE WHEN (SELECT id FROM u) IS NULL THEN 'awaiting_consent' ELSE 'authenticated' END,\n  user_id         = (SELECT id FROM u),\n  email           = CASE WHEN (SELECT id FROM u) IS NULL THEN email ELSE NULL END,\n  code_hash       = NULL,\n  code_expires_at = NULL,\n  attempts        = 0,\n  expires_at      = now() + interval '24 hours'\nWHERE session_id = $1 AND status = 'awaiting_code'\nRETURNING status;",
         "options": {
           "queryReplacement": "={{ $('Clean entry').item.json.sessionId }}"
         }
@@ -715,8 +715,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        3232,
-        -128
+        3616,
+        -480
       ],
       "id": "4c6d4c85-e21b-41e4-9e33-7aecaaff2af3",
       "name": "Login",
@@ -740,7 +740,7 @@
             {
               "id": "de733e6e-f450-439d-ae61-cf9a61fc5e9f",
               "leftValue": "={{ $json.status }}",
-              "rightValue": "=awaiting_consent",
+              "rightValue": "awaiting_consent",
               "operator": {
                 "type": "string",
                 "operation": "equals"
@@ -754,8 +754,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        3456,
-        -128
+        3840,
+        -480
       ],
       "id": "07cd3b89-fd0c-4766-a229-f62c0735e8e8",
       "name": "If new user"
@@ -768,8 +768,8 @@
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
       "position": [
-        3680,
-        -224
+        4064,
+        -576
       ],
       "id": "1066a761-ba7c-4557-98ce-c4af5c1dc269",
       "name": "Reply consent",
@@ -783,8 +783,8 @@
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
       "position": [
-        3680,
-        -32
+        4064,
+        -384
       ],
       "id": "97916af2-473a-48ef-9bec-aae8906652dc",
       "name": "Reply logged in",
@@ -897,8 +897,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        2096,
-        208
+        2480,
+        -144
       ],
       "id": "09440f0b-0fe0-4f66-bde1-1e5754f504bc",
       "name": "Switch input"
@@ -914,8 +914,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        2448,
-        64
+        2832,
+        -288
       ],
       "id": "3713040c-e722-47e6-8b98-3d1012ea2b28",
       "name": "Consume attempt",
@@ -926,6 +926,200 @@
           "name": "Postgres account"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH s AS (\n  SELECT email FROM sessions\n  WHERE session_id = $1 AND status = 'awaiting_consent'\n),\nins AS (\n  INSERT INTO users (email, consent_at)\n  SELECT lower(email), now() FROM s\n  ON CONFLICT ((lower(email))) DO NOTHING\n  RETURNING id\n),\nu AS (\n  SELECT id FROM ins\n  UNION ALL\n  SELECT id FROM users WHERE lower(email) = (SELECT lower(email) FROM s)\n  LIMIT 1\n)\nUPDATE sessions SET\n  status     = 'authenticated',\n  user_id    = (SELECT id FROM u),\n  email      = NULL,\n  attempts   = 0,\n  expires_at = now() + interval '24 hours'\nWHERE session_id = $1 AND status = 'awaiting_consent'\nRETURNING status, user_id;",
+        "options": {
+          "queryReplacement": "={{ $('Clean entry').item.json.sessionId }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2832,
+        288
+      ],
+      "id": "6254c968-e08c-4887-87f9-46d9cf6f90fc",
+      "name": "Create account",
+      "credentials": {
+        "postgres": {
+          "id": "PYgTl9WqFiqHubHr",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "🎉 Ton compte est créé ! Pour préparer ta newsletter, dis-moi quels sujets t'intéressent et à quelle heure tu veux la recevoir.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        3056,
+        288
+      ],
+      "id": "93c71b68-6777-4222-9ff5-0d92de613a17",
+      "name": "Reply account created",
+      "webhookId": "08ade935-ced5-4122-b524-2595bb2db20c"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "accept",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "0cd850ee-7a8c-4295-af09-f613a71da92c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "accept"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "07dbb94b-2b70-4be0-9538-dee5e5299a92",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "refuse",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "refuse"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "f20ee4d6-a1cd-47f1-b32e-90183938a9e8",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "other",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "other"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        2480,
+        432
+      ],
+      "id": "de00a171-db77-4f9d-9f06-b4afde29601e",
+      "name": "Switch consent"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE sessions SET\n  status = 'anonymous', email = NULL, code_hash = NULL, code_expires_at = NULL,\n  attempts = 0, user_id = NULL, expires_at = now() + interval '24 hours'\nWHERE session_id = $1 AND status = 'awaiting_consent';",
+        "options": {
+          "queryReplacement": "={{ $('Clean entry').item.json.sessionId }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2832,
+        448
+      ],
+      "id": "0f59aee8-87b2-43b5-a723-b28064b6e3c0",
+      "name": "Refuse consent",
+      "credentials": {
+        "postgres": {
+          "id": "PYgTl9WqFiqHubHr",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "Pas de souci ! Aucun compte n'a été créé et ton email n'a pas été conservé. Renvoie ton email si tu changes d'avis.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        3056,
+        448
+      ],
+      "id": "dcff23cb-9b92-485c-b91b-98176d21e0e7",
+      "name": "Reply refused",
+      "webhookId": "6a8a77d5-188f-40c3-b667-e3b79da92a88"
+    },
+    {
+      "parameters": {
+        "message": "Pour créer ton compte, tape « J'ACCEPTE ». Tape « non » pour refuser : rien ne sera conservé.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        2832,
+        624
+      ],
+      "id": "e751d7af-c985-482e-8604-3f03f06d8001",
+      "name": "Reply consent reminder",
+      "webhookId": "f53251b5-cc85-4043-827a-b8427ef6ef20"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// \"J'ACCEPTE\", \"j’accepte !\", \"jaccepte\" → \"jaccepte\"\nconst norm = $('Clean entry').item.json.message\n  .toLowerCase()\n  .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')   // retire les accents\n  .replace(/[^a-z]/g, '');                             // ne garde que les lettres\n\nlet kind = 'other';\nif (norm === 'jaccepte') kind = 'accept';\nelse if (['non', 'annuler', 'refuser', 'cancel', 'stop'].includes(norm)) kind = 'refuse';\n\nreturn { json: { kind } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2256,
+        448
+      ],
+      "id": "447795da-7ee1-4d7f-85bc-dd939bbb0865",
+      "name": "Parse consent"
     }
   ],
   "pinData": {},
@@ -1008,7 +1202,13 @@
             "index": 0
           }
         ],
-        [],
+        [
+          {
+            "node": "Parse consent",
+            "type": "main",
+            "index": 0
+          }
+        ],
         [],
         [
           {
@@ -1257,6 +1457,64 @@
           }
         ]
       ]
+    },
+    "Create account": {
+      "main": [
+        [
+          {
+            "node": "Reply account created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch consent": {
+      "main": [
+        [
+          {
+            "node": "Create account",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refuse consent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply consent reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refuse consent": {
+      "main": [
+        [
+          {
+            "node": "Reply refused",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse consent": {
+      "main": [
+        [
+          {
+            "node": "Switch consent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -1264,7 +1522,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "8b000647-d787-4590-8f45-5e89d345d6c3",
+  "versionId": "cb861ebd-02fd-4a03-89d9-777a900808e0",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
