@@ -1163,25 +1163,6 @@
     },
     {
       "parameters": {
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-      "typeVersion": 1.2,
-      "position": [
-        2368,
-        1248
-      ],
-      "id": "09d37b58-2815-43aa-92d0-f29cc291cdd4",
-      "name": "Google Gemini Chat Model",
-      "credentials": {
-        "googlePalmApi": {
-          "id": "sK6OngvJnjeNIoRx",
-          "name": "Google Gemini(PaLM) Api account"
-        }
-      }
-    },
-    {
-      "parameters": {
         "sessionIdType": "customKey",
         "sessionKey": "={{ $('Clean entry').item.json.sessionId }}",
         "contextWindowLength": 10
@@ -1240,6 +1221,76 @@
       "id": "2439f875-9767-406d-bc9c-032490a9a02e",
       "name": "Reply agent",
       "webhookId": "4162403d-5e3f-4226-9a59-4884495f6698"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        1248
+      ],
+      "id": "5c1c0f2f-c741-48fb-a092-691291d78d1f",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "qCp0r36jwnH68Viu",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Remplace la liste COMPLÈTE des sujets d'intérêt de l'utilisateur connecté. Pour ajouter un sujet, renvoie les anciens + le nouveau ; pour en retirer un, renvoie la liste sans lui. Chaque sujet est un mot-clé court EN ANGLAIS (traduis si besoin, ex : \"cybersécurité\" → \"cybersecurity\"), avec uniquement des lettres, espaces ou tirets, 1 à 10 sujets. Renvoie la liste enregistrée. Si le résultat est vide, la liste a été refusée : explique les règles à l'utilisateur.",
+        "operation": "executeQuery",
+        "query": "WITH t AS (\n  SELECT array_agg(DISTINCT x ORDER BY x) AS topics\n  FROM (SELECT lower(trim(x)) AS x FROM unnest(string_to_array($2, ',')) AS x) s\n  WHERE x ~ '^[a-z][a-z -]{1,49}$'\n)\nUPDATE users SET topics = (SELECT topics FROM t)\nWHERE id = $1::uuid\n  AND (SELECT cardinality(topics) FROM t) BETWEEN 1 AND 10\nRETURNING array_to_string(topics, ', ') AS topics;",
+        "options": {
+          "queryReplacement": "={{ [ $('Load profile').first().json.user_id, $fromAI('topics', 'Liste complète des sujets en anglais, séparés par des virgules, ex : cybersecurity, ai, ransomware', 'string') ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.8,
+      "position": [
+        2976,
+        1264
+      ],
+      "id": "21b94e94-2997-4b46-ae73-88ce4ed63868",
+      "name": "set_topics",
+      "credentials": {
+        "postgres": {
+          "id": "PYgTl9WqFiqHubHr",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Enregistre l'heure d'envoi quotidienne de la newsletter et le fuseau horaire de l'utilisateur connecté. L'heure est au format HH:MM sur 24h (ex : \"8h du matin\" → \"08:00\", \"19h30\" → \"19:30\"). Le fuseau est un nom IANA (ex : Europe/Paris, America/New_York) : déduis-le de la ville ou du pays donné par l'utilisateur, sinon garde le fuseau actuel du profil. Renvoie l'heure et le fuseau enregistrés. Si le résultat est vide, la valeur a été refusée.",
+        "operation": "executeQuery",
+        "query": "UPDATE users SET\n  send_time = CASE WHEN $2 ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' THEN $2::time END,\n  timezone  = $3\nWHERE id = $1::uuid\n  AND $2 ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'\n  AND $3 IN (SELECT name FROM pg_timezone_names)\nRETURNING to_char(send_time, 'HH24:MI') AS send_time, timezone;",
+        "options": {
+          "queryReplacement": "={{ [ $('Load profile').first().json.user_id, $fromAI('send_time', 'Heure d envoi au format HH:MM sur 24h, ex : 08:00', 'string'), $fromAI('timezone', 'Fuseau horaire IANA, ex : Europe/Paris', 'string') ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.8,
+      "position": [
+        2864,
+        1264
+      ],
+      "id": "160bdeb9-2f94-477f-a8e4-75c8b175ca44",
+      "name": "set_schedule",
+      "credentials": {
+        "postgres": {
+          "id": "PYgTl9WqFiqHubHr",
+          "name": "Postgres account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -1653,17 +1704,6 @@
         ]
       ]
     },
-    "Google Gemini Chat Model": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Postgres Chat Memory": {
       "ai_memory": [
         [
@@ -1696,6 +1736,39 @@
           }
         ]
       ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set_topics": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set_schedule": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -1703,7 +1776,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "81db8956-4d3d-420d-a35a-356ffdef6ae7",
+  "versionId": "88a85f21-3d28-4ab5-8081-36e9a27cc397",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
