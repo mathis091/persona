@@ -1195,7 +1195,7 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        3424,
+        3504,
         1392
       ],
       "id": "7145f522-4dd2-4f17-8551-0a9a7003f51b",
@@ -1255,7 +1255,7 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        3296,
+        3376,
         1392
       ],
       "id": "21b94e94-2997-4b46-ae73-88ce4ed63868",
@@ -1280,7 +1280,7 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        3168,
+        3248,
         1392
       ],
       "id": "160bdeb9-2f94-477f-a8e4-75c8b175ca44",
@@ -1329,7 +1329,7 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        3040,
+        3120,
         1392
       ],
       "id": "a2a2711d-cb2f-4cf4-8e5c-a77c95e67c84",
@@ -1354,7 +1354,7 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        2928,
+        3008,
         1392
       ],
       "id": "182b43c4-a11d-4332-b8b3-3f832ef16213",
@@ -1379,7 +1379,7 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        2816,
+        2896,
         1392
       ],
       "id": "890b0223-4ca2-4e58-94fc-d6b4ae2e6bda",
@@ -1404,7 +1404,7 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        2704,
+        2784,
         1392
       ],
       "id": "8cd89135-13d2-40b3-a2a9-450bb8fea4a9",
@@ -1415,6 +1415,145 @@
           "name": "Postgres account"
         }
       }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "user_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        1328
+      ],
+      "id": "2380140b-eb86-43cd-970b-1809b34c42f6",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT u.email, jsonb_pretty(jsonb_build_object(\n  'exported_at', now(),\n  'account', jsonb_build_object(\n    'email', u.email, 'topics', u.topics, 'send_time', to_char(u.send_time, 'HH24:MI'),\n    'timezone', u.timezone, 'consent_at', u.consent_at, 'unsubscribed_at', u.unsubscribed_at,\n    'last_sent_on', u.last_sent_on, 'created_at', u.created_at),\n  'newsletters_sent', COALESCE((\n    SELECT jsonb_agg(jsonb_build_object('sent_at', sent_at, 'article_count', article_count, 'status', status) ORDER BY sent_at)\n    FROM send_log WHERE user_id = u.id), '[]'),\n  'chat_history', COALESCE((\n    SELECT jsonb_agg(jsonb_build_object('from', message->>'type', 'text', message->>'content') ORDER BY id)\n    FROM n8n_chat_histories\n    WHERE session_id LIKE u.id::text || ':%' AND message->>'type' IN ('human', 'ai')), '[]')\n)) AS export\nFROM users u\nWHERE u.id = $1::uuid;",
+        "options": {
+          "queryReplacement": "={{ $json.user_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        224,
+        1328
+      ],
+      "id": "483bbd4e-a62e-41ce-8539-bf52c6f1a388",
+      "name": "Export query",
+      "credentials": {
+        "postgres": {
+          "id": "PYgTl9WqFiqHubHr",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "Persona <no-reply@persona.local>",
+        "toEmail": "={{ $json.email }}",
+        "subject": "Tes données Persona",
+        "html": "=Voici toutes les données que Persona conserve sur toi, au format JSON :\n\n{{ $json.export }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        1328
+      ],
+      "id": "3df9a6a7-1e4b-402c-8722-4cf85b497541",
+      "name": "Send export email",
+      "webhookId": "8daed14e-8853-42cc-9bf0-131e7742a488",
+      "credentials": {
+        "smtp": {
+          "id": "PskZQEoyiwYtXPUJ",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "952a1b87-c2ce-49ca-a4a3-208804247cab",
+              "name": "sent",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "667c456d-3ee5-46b1-afab-18e0b5130427",
+              "name": "message",
+              "value": "L'export a été envoyé par email à l'adresse liée au compte de l'utilisateur. Dis-lui explicitement qu'il va recevoir un email à l'adresse de son compte avec toutes ses données au format JSON, et qu'il peut vérifier ses spams.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        1328
+      ],
+      "id": "757cda71-8d42-4366-9a66-0cb0851af007",
+      "name": "Export result"
+    },
+    {
+      "parameters": {
+        "description": "Envoie à l'utilisateur connecté, par email à l'adresse de son compte, une copie de toutes ses données (droit d'accès RGPD). Aucun paramètre. Renvoie sent = true quand l'email est parti.\n\nAprès l'appel, dis clairement à l'utilisateur qu'un email contenant ses données vient d'être envoyé à l'adresse liée à son compte. N'affiche jamais l'adresse.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $workflow.id }}",
+          "cachedResultName": "={{ $workflow.id }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('Load profile').first().json.user_id }}"
+          },
+          "matchingColumns": [
+            "user_id"
+          ],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2624,
+        1392
+      ],
+      "id": "c4198d02-a3f8-4b1e-a4eb-8cca7cda122a",
+      "name": "Call n8n Workflow Tool"
     }
   ],
   "pinData": {},
@@ -1948,14 +2087,58 @@
           }
         ]
       ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Export query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export query": {
+      "main": [
+        [
+          {
+            "node": "Send export email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send export email": {
+      "main": [
+        [
+          {
+            "node": "Export result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call n8n Workflow Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "18824695-e3f2-49b9-8087-f5abd9f85ed2",
+  "versionId": "c4ce7a6c-35ef-4cff-8a6a-c74783854527",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
