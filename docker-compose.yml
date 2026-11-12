@@ -7,6 +7,9 @@ services:
     ports:
       - "127.0.0.1:5678:5678"
     environment:
+      # RGPD : l'historique des executions (codes, emails, messages) est efface apres 3 jours
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=72
       - GENERIC_TIMEZONE=${TZ:-Europe/Paris}
       - TZ=${TZ:-Europe/Paris}
       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
