@@ -48,7 +48,7 @@
       "name": "Sign",
       "credentials": {
         "crypto": {
-          "id": "hl49Li1JMbvdcqt9",
+          "id": "persona-crypto",
           "name": "Crypto account"
         }
       }
@@ -260,7 +260,7 @@
       "alwaysOutputData": true,
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -408,7 +408,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "711f17af-57ef-4b19-93be-a127fce3d6ae",
+  "versionId": "229b0366-74ac-44c4-ab55-100ab8122608",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
