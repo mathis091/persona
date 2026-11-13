@@ -22,8 +22,20 @@ services:
       - PERSONA_SIGNING_SECRET=${PERSONA_SIGNING_SECRET}
       # Le noeud Code peut utiliser le module crypto (codes de connexion aleatoires + HMAC)
       - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      # Les secrets des credentials N8N viennent du .env (jamais saisis dans l'UI, jamais dans les exports)
+      - >-
+        CREDENTIALS_OVERWRITE_DATA={
+        "postgres": {"host": "postgres", "port": 5432, "database": "${POSTGRES_DB:-persona}", "user": "${POSTGRES_USER:-persona}", "password": "${POSTGRES_PASSWORD}"},
+        "crypto": {"hmacSecret": "${PERSONA_LINK_SECRET}"},
+        "groqApi": {"apiKey": "${GROQ_API_KEY}"},
+        "httpHeaderAuth": {"name": "x-goog-api-key", "value": "${GEMINI_API_KEY}"},
+        "smtp": {"host": "mailpit", "port": 1025, "secure": false}
+        }
     volumes:
       - n8n_data:/home/node/.n8n
+      # Workflows + credentials vides (sans secret) a importer avec la CLI N8N (cf. README)
+      - ./workflows:/import/workflows:ro
+      - ./n8n/credentials.json:/import/credentials.json:ro
     depends_on:
       postgres:
         condition: service_healthy
