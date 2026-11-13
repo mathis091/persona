@@ -63,7 +63,7 @@
       "name": "Enregistrer (sans doublon)",
       "credentials": {
         "postgres": {
-          "id": "QF1JMMOGx3g3uhIv",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -84,7 +84,7 @@
       "name": "Purger les vieux articles",
       "credentials": {
         "postgres": {
-          "id": "QF1JMMOGx3g3uhIv",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }

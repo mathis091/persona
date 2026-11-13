@@ -36,7 +36,7 @@
       "name": "Purge",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -56,12 +56,12 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "2432e5e2-1946-4052-b6e7-e97fa7c20e7c",
+  "versionId": "4ae01bc6-4d30-488f-a067-006ead7e2fb3",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"

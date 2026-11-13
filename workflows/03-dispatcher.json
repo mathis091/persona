@@ -48,7 +48,7 @@
       "name": "Utilisateurs à servir",
       "credentials": {
         "postgres": {
-          "id": "QF1JMMOGx3g3uhIv",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -71,7 +71,7 @@
       "name": "Articles de l'utilisateur",
       "credentials": {
         "postgres": {
-          "id": "QF1JMMOGx3g3uhIv",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -146,7 +146,7 @@
       "webhookId": "d19d1e6e-c466-4723-9c11-1c1ce6e483ea",
       "credentials": {
         "smtp": {
-          "id": "u9iCq9TFoTDm7uHy",
+          "id": "persona-smtp",
           "name": "SMTP account"
         }
       },
@@ -170,7 +170,7 @@
       "name": "Marquer comme envoyé",
       "credentials": {
         "postgres": {
-          "id": "QF1JMMOGx3g3uhIv",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -193,7 +193,7 @@
       "name": "Noter l'échec",
       "credentials": {
         "postgres": {
-          "id": "QF1JMMOGx3g3uhIv",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -214,7 +214,7 @@
       "name": "Signer le lien",
       "credentials": {
         "crypto": {
-          "id": "b0ScCVmsOLColZzd",
+          "id": "persona-crypto",
           "name": "Crypto account"
         }
       }
@@ -240,7 +240,7 @@
       "name": "HTTP Request",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "S0DNaCUr2othnWEH",
+          "id": "persona-gemini",
           "name": "Header Auth account"
         }
       },

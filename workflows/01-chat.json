@@ -85,7 +85,7 @@
       "name": "Rate-limit chat",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -108,7 +108,7 @@
       "name": "Get or create session",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -355,7 +355,7 @@
       "name": "Rate-limit code",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -407,7 +407,7 @@
       "name": "Save code",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -433,7 +433,7 @@
       "webhookId": "8dc583b9-2185-44b1-a124-34b2370a179b",
       "credentials": {
         "smtp": {
-          "id": "PskZQEoyiwYtXPUJ",
+          "id": "persona-smtp",
           "name": "SMTP account"
         }
       }
@@ -684,7 +684,7 @@
       "name": "Reset session",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -722,7 +722,7 @@
       "name": "Login",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -922,7 +922,7 @@
       "alwaysOutputData": true,
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -945,7 +945,7 @@
       "name": "Create account",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1072,7 +1072,7 @@
       "name": "Refuse consent",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1139,7 +1139,7 @@
       "name": "Load profile",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1177,7 +1177,7 @@
       "name": "Postgres Chat Memory",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1202,7 +1202,7 @@
       "name": "get_profile",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1237,7 +1237,7 @@
       "name": "Groq Chat Model",
       "credentials": {
         "groqApi": {
-          "id": "qCp0r36jwnH68Viu",
+          "id": "persona-groq",
           "name": "Groq account"
         }
       }
@@ -1262,7 +1262,7 @@
       "name": "set_topics",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1287,7 +1287,7 @@
       "name": "set_schedule",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1311,7 +1311,7 @@
       "alwaysOutputData": true,
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1336,7 +1336,7 @@
       "name": "unsubscribe",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1361,7 +1361,7 @@
       "name": "resubscribe",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1386,7 +1386,7 @@
       "name": "logout",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1411,7 +1411,7 @@
       "name": "delete_account",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1453,7 +1453,7 @@
       "name": "Export query",
       "credentials": {
         "postgres": {
-          "id": "PYgTl9WqFiqHubHr",
+          "id": "persona-postgres",
           "name": "Postgres account"
         }
       }
@@ -1479,7 +1479,7 @@
       "webhookId": "8daed14e-8853-42cc-9bf0-131e7742a488",
       "credentials": {
         "smtp": {
-          "id": "PskZQEoyiwYtXPUJ",
+          "id": "persona-smtp",
           "name": "SMTP account"
         }
       }
@@ -1553,7 +1553,7 @@
         1392
       ],
       "id": "c4198d02-a3f8-4b1e-a4eb-8cca7cda122a",
-      "name": "Call n8n Workflow Tool"
+      "name": "export_data"
     }
   ],
   "pinData": {},
@@ -2121,7 +2121,7 @@
         ]
       ]
     },
-    "Call n8n Workflow Tool": {
+    "export_data": {
       "ai_tool": [
         [
           {
@@ -2138,7 +2138,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "c4ce7a6c-35ef-4cff-8a6a-c74783854527",
+  "versionId": "fd9d5526-3a3b-4d39-8429-44ec80b62779",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
