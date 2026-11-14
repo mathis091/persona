@@ -1,17 +1,17 @@
 {
-  "name": "Persona - 02 Fetch",
+  "name": "02-fetch",
   "nodes": [
     {
       "parameters": {
-        "jsCode": "const feeds = [\n  { source: 'BleepingComputer',      url: 'https://www.bleepingcomputer.com/feed/' },\n  { source: 'The Hacker News',       url: 'https://feeds.feedburner.com/TheHackersNews' },\n  { source: 'SecurityWeek',          url: 'https://feeds.feedburner.com/securityweek' },\n  { source: 'Dark Reading',          url: 'https://www.darkreading.com/rss.xml' },\n  { source: 'Krebs on Security',     url: 'https://krebsonsecurity.com/feed/' },\n  { source: 'The Register Security', url: 'https://www.theregister.com/security/headlines.atom' },\n];\n\nreturn feeds.map(f => ({ json: f }));"
+        "jsCode": "const feeds = [\n  // Cybersécurité\n  { source: 'BleepingComputer',      url: 'https://www.bleepingcomputer.com/feed/' },\n  { source: 'The Hacker News',       url: 'https://feeds.feedburner.com/TheHackersNews' },\n  { source: 'SecurityWeek',          url: 'https://feeds.feedburner.com/securityweek' },\n  { source: 'Dark Reading',          url: 'https://www.darkreading.com/rss.xml' },\n  { source: 'Krebs on Security',     url: 'https://krebsonsecurity.com/feed/' },\n  { source: 'The Register Security', url: 'https://www.theregister.com/security/headlines.atom' },\n  // Monde\n  { source: 'BBC World',             url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },\n  { source: 'The Guardian World',    url: 'https://www.theguardian.com/world/rss' },\n  { source: 'NPR News',              url: 'https://feeds.npr.org/1001/rss.xml' },\n  // Économie\n  { source: 'BBC Business',          url: 'https://feeds.bbci.co.uk/news/business/rss.xml' },\n  // Tech\n  { source: 'BBC Technology',        url: 'https://feeds.bbci.co.uk/news/technology/rss.xml' },\n  { source: 'Ars Technica',          url: 'https://feeds.arstechnica.com/arstechnica/index' },\n  { source: 'TechCrunch',            url: 'https://techcrunch.com/feed/' },\n  { source: 'The Verge',             url: 'https://www.theverge.com/rss/index.xml' },\n  // Science\n  { source: 'BBC Science',           url: 'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml' },\n  { source: 'ScienceDaily',          url: 'https://www.sciencedaily.com/rss/all.xml' },\n  // Sport et culture\n  { source: 'The Guardian Sport',    url: 'https://www.theguardian.com/sport/rss' },\n  { source: 'The Guardian Culture',  url: 'https://www.theguardian.com/culture/rss' },\n];\n\nreturn feeds.map(f => ({ json: f }));"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -80,
-        -256
+        208,
+        0
       ],
-      "id": "56fe73cd-dfff-4909-9c2c-501a07a9529d",
+      "id": "b51b72a2-c6dc-4a63-944c-fad96155a57d",
       "name": "Liste des flux"
     },
     {
@@ -25,24 +25,24 @@
       "type": "n8n-nodes-base.xml",
       "typeVersion": 1,
       "position": [
-        384,
-        -256
+        672,
+        0
       ],
-      "id": "b14fef03-8ed1-4d2c-99d7-551d0f5549b8",
+      "id": "7fcedff0-1c47-48d4-a776-ec0798ea6994",
       "name": "XML",
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "const feeds = $('Liste des flux').all();\nconst maxAge = 48 * 3600 * 1000;\nconst now = Date.now();\n\n// Renvoie le texte, même si le XML l'a rangé dans un objet\nconst texte = v => (typeof v === 'string' ? v : (v && v._) || '');\n// Retire le HTML, les espaces en trop, et coupe à une longueur max\nconst nettoyer = (s, max) => texte(s).replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, max);\n\nconst articles = [];\n\n$input.all().forEach((item, i) => {\n  const source = feeds[i].json.source;\n  const liste = [].concat(item.json.rss?.channel?.item ?? []);\n\n  for (const a of liste) {\n    const date = new Date(texte(a.pubDate));\n    if (isNaN(date) || now - date > maxAge) continue;   // date illisible ou trop vieux\n\n    const url = texte(a.link).trim();\n    if (!/^https?:\\/\\//i.test(url)) continue;           // on n'accepte que http(s)\n\n    const titre = nettoyer(a.title, 300);\n    if (!titre) continue;\n\n    articles.push({ json: {\n      source,\n      url,\n      title: titre,\n      description: nettoyer(a.description, 1000),\n      published_at: date.toISOString(),\n    } });\n  }\n});\n\nreturn articles;"
+        "jsCode": "const feeds = $('Liste des flux').all();\nconst maxAge = 48 * 3600 * 1000;\nconst now = Date.now();\n\n// Renvoie le texte, même si le XML l'a rangé dans un objet\nconst texte = v => (typeof v === 'string' ? v : (v && v._) || '');\n\n// Décode les entités HTML laissées par certains flux (&#8217; &amp; ...)\nconst decoder = s => s\n  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))\n  .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))\n  .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '\"')\n  .replace(/&#39;|&apos;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n  .replace(/&amp;/g, '&');\n\n// Retire le HTML, décode les entités, retire les espaces en trop, coupe à une longueur max\nconst nettoyer = (s, max) => decoder(texte(s).replace(/<[^>]*>/g, ' '))\n  .replace(/<[^>]*>/g, ' ')          // HTML qui était encodé en entités\n  .replace(/\\s+/g, ' ').trim().slice(0, max);\n\n// Lien : texte en RSS, attribut href en Atom (parfois plusieurs <link>)\nconst lien = l => typeof l === 'string' ? l\n  : [].concat(l ?? []).find(x => !x.rel || x.rel === 'alternate')?.href ?? '';\n\nconst articles = [];\n\n$input.all().forEach((item, i) => {\n  const source = feeds[i].json.source;\n  // RSS : rss.channel.item  -  Atom : feed.entry\n  const liste = [].concat(item.json.rss?.channel?.item ?? item.json.feed?.entry ?? []);\n\n  for (const a of liste) {\n    const date = new Date(texte(a.pubDate ?? a.published ?? a.updated));\n    if (isNaN(date) || now - date > maxAge) continue;   // date illisible ou trop vieux\n\n    const url = lien(a.link).trim();\n    if (!/^https?:\\/\\//i.test(url)) continue;           // on n'accepte que http(s)\n\n    const titre = nettoyer(a.title, 300);\n    if (!titre) continue;\n\n    articles.push({ json: {\n      source,\n      url,\n      title: titre,\n      description: nettoyer(a.description ?? a.summary ?? a.content, 1000),\n      published_at: date.toISOString(),\n    } });\n  }\n});\n\nreturn articles;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        608,
-        -256
+        896,
+        0
       ],
-      "id": "884552f2-3762-49a8-846d-b7a1878625f1",
+      "id": "bd99fd19-de65-4fce-9d72-5042ee5d486c",
       "name": "Normaliser les articles"
     },
     {
@@ -56,10 +56,10 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        832,
-        -256
+        1120,
+        0
       ],
-      "id": "6418c026-6c37-414f-abec-793bebe8b43b",
+      "id": "70913c33-808f-4326-b252-e6e7c36f6094",
       "name": "Enregistrer (sans doublon)",
       "credentials": {
         "postgres": {
@@ -77,10 +77,10 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        -64,
-        80
+        224,
+        336
       ],
-      "id": "880da046-b247-4509-a7bd-7e8aa7ee6c4b",
+      "id": "a0e97120-ece6-46b5-9e35-855062d93886",
       "name": "Purger les vieux articles",
       "credentials": {
         "postgres": {
@@ -94,10 +94,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -288,
-        -256
+        0,
+        0
       ],
-      "id": "dd35ab81-886a-4d39-9777-b5384f2b8c8d",
+      "id": "27a2d572-8165-4d97-a3e0-8b7badbb3ffb",
       "name": "Test manuel"
     },
     {
@@ -114,10 +114,10 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.4,
       "position": [
-        -288,
-        80
+        0,
+        336
       ],
-      "id": "fe779a77-ce3e-4148-a537-6a18f78db84d",
+      "id": "88d1ae39-1d15-4eae-a16a-99af51b82cbb",
       "name": "Toutes les 30 min"
     },
     {
@@ -129,17 +129,20 @@
               "responseFormat": "text",
               "outputPropertyName": "xml"
             }
-          }
+          },
+          "timeout": 10000
         }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        144,
-        -256
+        432,
+        0
       ],
-      "id": "7e086e7f-25e0-439e-8da3-79f0fcffe351",
+      "id": "4f2be87c-e605-4279-887e-e4c945fc42be",
       "name": "Télécharger le flux",
+      "retryOnFail": true,
+      "maxTries": 2,
       "onError": "continueRegularOutput"
     }
   ],
@@ -227,7 +230,10 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "cecd71d4-2a14-4589-9d01-9134ed0e8474",
+  "versionId": "204c66ce-e2cf-4165-9fb9-e7ef0bb1301e",
+  "meta": {
+    "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
+  },
   "nodeGroups": [],
   "id": "j08b5Z6KGjzpzgIN",
   "tags": []
