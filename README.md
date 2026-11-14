@@ -2,7 +2,7 @@
 
 **Persona** is an AI-powered news aggregator **with no graphical interface**: users talk to a chatbot to sign up, choose their topics and delivery time, then receive **a personalized newsletter by email** every day.
 
-It is built with **N8N**, **PostgreSQL** and two AI models (Groq for the chat, Gemini for the newsletter introduction).
+It is built with **N8N**, **PostgreSQL** and two AI models (Groq with gpt-oss-120b for the chat, Gemini to select the articles and write the newsletter introduction).
 
 ---
 
@@ -28,8 +28,8 @@ It is built with **N8N**, **PostgreSQL** and two AI models (Groq for the chat, G
 | **Chatbot** | Sign-up, login and settings in natural language |
 | **Passwordless login** | 6-digit code sent by email, valid for 10 minutes |
 | **Personalization** | Topics of interest (1 to 10) and delivery time in the user's own time zone |
-| **Automatic news collection** | Articles fetched every 30 minutes, without duplicates |
-| **Daily newsletter** | Articles from the last 48 hours matching the user's topics, with an AI-written introduction |
+| **Automatic news collection** | 19 RSS/Atom feeds (world, business, tech, science, environment, sport, culture, cybersecurity) fetched every 30 minutes, without duplicates |
+| **Daily newsletter** | Up to 10 articles matching the user's topics, selected by AI (every topic represented, one article per event), with an AI-written introduction |
 | **GDPR** | Explicit consent, data export, unsubscription, account deletion, automatic purge |
 
 ---
@@ -39,8 +39,8 @@ It is built with **N8N**, **PostgreSQL** and two AI models (Groq for the chat, G
 ```
                   ┌──────────────────────────── N8N ────────────────────────────┐
  User ──────────► │ 01 Chat          code login, AI agent (Groq) + SQL tools     │
-   (chat)         │ 02 Fetch         RSS feeds → articles (every 30 min)         │
-                  │ 03 Dispatcher    newsletter at the chosen time (every minute)│ ───► Email
+   (chat)         │ 02 Fetch         RSS/Atom feeds → articles (every 30 min)    │
+                  │ 03 Dispatcher    AI-selected newsletter at the chosen time   │ ───► Email
  Email link ────► │ 04 Unsubscribe   signed unsubscribe link (webhook)           │      (Mailpit)
                   │ 05 Maintenance   GDPR purge (every night at 3 am)            │
                   └──────────────────────────────┬──────────────────────────────┘
@@ -118,7 +118,7 @@ All configuration lives in the **`.env`** file (never committed). N8N credential
 | `PERSONA_LINK_SECRET` | Signs (HMAC) the unsubscribe links |
 | `WEBHOOK_URL` | Public URL of N8N, used in the links inside emails |
 | `GROQ_API_KEY` | Chatbot model (`openai/gpt-oss-120b` through Groq) |
-| `GEMINI_API_KEY` | Newsletter introduction (Gemini Flash-Lite) |
+| `GEMINI_API_KEY` | Article selection and newsletter introduction (`Gemini 3.5 Flash-Lite`) |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Database |
 
 > **Important:** after any change to the `.env`, run **`docker compose up -d`**. A plain `restart` does not reload the file.
@@ -161,7 +161,14 @@ The agent replies in the user's language. Once logged in, it can:
 
 > The consent keyword (`J'ACCEPTE`) and the deletion phrase (`supprimer mon compte`) are fixed and checked by the workflow, not by the AI.
 >
-> Topics are stored as **English keywords** (the agent translates them) and searched in the title and summary of articles. The current sources are **cybersecurity** media: pick topics from this field (`ransomware`, `vulnerability`, `phishing`, `ai`...).
+> Topics are stored as **English keywords** (the agent translates them): `ai`, `climate`, `football`, `ransomware`, `space`... They are searched as whole words, plurals included, in the title and summary of articles.
+
+### How the newsletter is built
+
+1. **Collection** (every 30 minutes): the feeds are downloaded, HTML is removed, only `http(s)` links are kept, duplicates are ignored.
+2. **Candidates** (SQL): articles from the last 48 hours that the user has not received yet and that contain at least one of their topics, ranked by number of matched topics, then by date (max 5 per source, 30 candidates).
+3. **Selection** (AI): Gemini picks 6 to 10 articles among the candidates, with every topic represented and one article per event, and writes a 2-3 sentence introduction. It only returns the **numbers** of the chosen candidates: it cannot invent an article or a link.
+4. **Fallback**: if the AI fails or returns an invalid answer, the 10 first candidates are sent, without introduction.
 
 ### Unsubscribing from an email
 
@@ -175,18 +182,20 @@ No need to wait until tomorrow: set the delivery time **2 minutes from now**.
 
 1. **Fill the articles**: open the **02 Fetch** workflow and click *Execute workflow* (otherwise it runs by itself every 30 minutes).
 2. **In the chat**, log in, then set:
-   - topics: keywords found in cybersecurity news, e.g. `ransomware, vulnerability, attack`;
+   - topics: a few English keywords, e.g. `ai, climate, football`;
    - time: **current time + 2 minutes**, e.g. "send it at 2:32pm".
 3. **Wait**: the dispatcher checks every minute. The newsletter arrives in **Mailpit** (http://localhost:8025).
 4. **Click "unsubscribe"** in the email to test the unsubscription.
 
-To **receive a second newsletter on the same day** (normally one per day):
+To **test again right away** (normally one newsletter per day, and an article is never sent twice), reset the delivery history and set the delivery time to now:
 
 ```bash
-docker compose exec postgres psql -U persona -d persona -c "UPDATE users SET last_sent_on = NULL;"
+docker compose exec postgres psql -U persona -d persona -c "UPDATE users SET last_sent_on = NULL, send_time = (now() AT TIME ZONE timezone)::time; DELETE FROM send_log;"
 ```
 
-> No newsletter? Check that at least one article from the last 48 hours contains one of your topics, that the chosen time passed less than 15 minutes ago, and that you are not unsubscribed.
+The dispatcher sends it within a minute (or click *Execute workflow* in **03 Dispatcher**).
+
+> No newsletter? Check that at least one article from the last 48 hours contains one of your topics and was not already sent to you, that the chosen time passed less than 15 minutes ago, and that you are not unsubscribed. In **03 Dispatcher** > *Executions*, the `selection` field of *Construire l'email* shows whether the AI (`ia`) or the fallback (`sql`) chose the articles.
 
 ---
 
@@ -211,6 +220,7 @@ docker compose exec postgres psql -U persona -d persona -c "UPDATE users SET las
 **Emails and links**
 - Unsubscribe link signed (HMAC of the account id), checked in constant time; changes only through **POST**.
 - Article content escaped in the email HTML (no script injection).
+- The AI that selects articles only returns candidate numbers, checked by the workflow: it cannot add an article or a link. Article content is passed as data between tags, never as instructions.
 
 **Secrets**
 - All in the `.env`, randomly generated by the script, **one secret per purpose**.
@@ -252,7 +262,7 @@ The purge runs every night in the **05 Maintenance** workflow.
 | Service | Data sent |
 |---|---|
 | **Groq** (United States) | Chat messages and profile (topics, time, time zone). **Never the email** |
-| **Google Gemini** | Article titles only. **No personal data** |
+| **Google Gemini** | Article titles and summaries, and the user's topics. **Never the email** or any identifier |
 
 > For a deployment in Europe: inform users of these transfers outside the EU (standard contractual clauses) or switch to models hosted in the EU.
 
