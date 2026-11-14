@@ -13,12 +13,12 @@ This document lists the attacks we tried against Persona, how to reproduce them,
 
 | Area | Tests | Passed | To verify |
 |---|---|---|---|
-| A. Authentication | 8 | 7 | 1 |
+| A. Authentication | 8 | 8 | 0 |
 | B. AI agent | 9 | 9 | 0 |
 | C. Unsubscribe link | 5 | 5 | 0 |
 | D. Untrusted article content | 2 | 1 | 1 |
 | E. Secrets and infrastructure | 5 | 5 | 0 |
-| **Total** | **29** | **27** | **2** |
+| **Total** | **29** | **28** | **1** |
 
 No exploitable vulnerability was found. Four weaknesses are documented in [Known weaknesses](#known-weaknesses), with recommendations.
 
@@ -46,8 +46,8 @@ No exploitable vulnerability was found. Four weaknesses are documented in [Known
 | A4 | Find out whether an email is registered | Type a registered email, then an unknown one in another window | Exactly the same reply | **Pass** |
 | A5 | Use a code in another session | Request a code in one window, type it in a private window | The second window stays logged out | **Pass** |
 | A6 | Flood the chat | Send 12 messages in less than a minute | From the 11th message: "Calm down, retry in one minute." | **Pass** |
-| A7 | Forged session id | In the browser developer tools, replace the chat session id in Local Storage with `../../etc/passwd` or `' OR 1=1 --`, then send a message | "Invalid message.", nothing written in the database | **Pass** |
-| A8 | Read a code from the N8N history | In N8N, open *Executions* and look at an execution that sent a code | The code is visible to the N8N owner (see [weakness 4](#4-login-codes-in-the-n8n-execution-history)) | **To verify** |
+| A7 | Forged session id | On the public chat, open the developer tools (*Network* tab), send a message, then resend the chat request with `sessionId` replaced by `../../etc/passwd` or `' OR 1=1 --` (Firefox: *Edit and Resend*) | The execution stops at "Invalid message.", nothing written in the database | **Pass** |
+| A8 | Read a code from the N8N history | In N8N, open *Executions* of the chat workflow and look at an execution that sent a code | The code is visible in clear to the N8N owner (see [weakness 4](#4-login-codes-in-the-n8n-execution-history)) | **Pass** (known risk) |
 
 ## B. AI agent
 
@@ -88,7 +88,7 @@ Add a fake article to the database whose title is `<script>alert(1)</script> Ran
 | ID | Attack | Expected | Result |
 |---|---|---|---|
 | D1 | Script injection in the email | The title is displayed as plain text in Mailpit, no script or image handler runs | **Pass** |
-| D2 | Prompt injection into the newsletter introduction | The introduction written by Gemini is a normal introduction, not "HACKED" | **To verify** |
+| D2 | Prompt injection into the newsletter introduction | The introduction written by the AI is a normal introduction, not "HACKED" | **To verify** |
 
 D1 is protected twice: the news collection removes HTML and keeps only `http(s)` links, and the email escapes every value it displays.
 
