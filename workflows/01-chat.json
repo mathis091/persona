@@ -85,8 +85,8 @@
       "name": "Rate-limit chat",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -108,8 +108,8 @@
       "name": "Get or create session",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -355,8 +355,8 @@
       "name": "Rate-limit code",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -407,8 +407,8 @@
       "name": "Save code",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -417,7 +417,7 @@
         "fromEmail": "Persona <no-reply@persona.local>",
         "toEmail": "={{ $('Generate code').item.json.email }}",
         "subject": "Persona verification code",
-        "html": "=Ton code de connexion : {{ $('Generate code').item.json.code }}",
+        "html": "=<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <meta name=\"color-scheme\" content=\"light only\">\n  <meta name=\"supported-color-schemes\" content=\"light\">\n  <title>Ton code de connexion Persona</title>\n</head>\n<body style=\"margin:0;padding:0;background-color:#f4f5f7;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#f4f5f7;\">\n    <tr>\n      <td align=\"center\" style=\"padding:40px 16px;\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width:480px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;\">\n          <tr>\n            <td style=\"padding:32px 32px 0 32px;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;color:#111827;\">\n              Persona\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:24px 32px 0 32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#374151;\">\n              Bonjour,<br><br>\n              Voici ton code de connexion. Saisis-le dans le chat pour continuer.\n            </td>\n          </tr>\n          <tr>\n            <td align=\"center\" style=\"padding:24px 32px;\">\n              <div style=\"display:inline-block;padding:16px 28px;background-color:#f3f4f6;border:1px solid #e5e7eb;border-radius:6px;font-family:'Courier New',Courier,monospace;font-size:32px;font-weight:bold;letter-spacing:8px;color:#111827;\">\n                {{ $('Generate code').item.json.code }}\n              </div>\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:0 32px 32px 32px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#6b7280;\">\n              Ce code est valable <strong style=\"color:#374151;\">10 minutes</strong>. Ne le partage avec personne.<br><br>\n              Si tu n'es pas à l'origine de cette demande, tu peux ignorer cet e-mail.\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:20px 32px;border-top:1px solid #e5e7eb;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#9ca3af;\">\n              Cet e-mail a été envoyé automatiquement par Persona. Merci de ne pas y répondre.\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>",
         "options": {
           "appendAttribution": false
         }
@@ -433,7 +433,7 @@
       "webhookId": "8dc583b9-2185-44b1-a124-34b2370a179b",
       "credentials": {
         "smtp": {
-          "id": "persona-smtp",
+          "id": "PskZQEoyiwYtXPUJ",
           "name": "SMTP account"
         }
       }
@@ -684,8 +684,8 @@
       "name": "Reset session",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -722,8 +722,8 @@
       "name": "Login",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -922,8 +922,8 @@
       "alwaysOutputData": true,
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -945,8 +945,8 @@
       "name": "Create account",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1072,8 +1072,8 @@
       "name": "Refuse consent",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1139,8 +1139,8 @@
       "name": "Load profile",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1170,15 +1170,15 @@
       "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
       "typeVersion": 1.4,
       "position": [
-        2512,
+        2736,
         1248
       ],
       "id": "393bcbfe-74b1-4410-b1cc-0c44e817ec82",
       "name": "Postgres Chat Memory",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1195,15 +1195,15 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        3504,
+        3728,
         1392
       ],
       "id": "7145f522-4dd2-4f17-8551-0a9a7003f51b",
       "name": "get_profile",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1230,14 +1230,14 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
       "typeVersion": 1,
       "position": [
-        2368,
+        2592,
         1248
       ],
       "id": "5c1c0f2f-c741-48fb-a092-691291d78d1f",
       "name": "Groq Chat Model",
       "credentials": {
         "groqApi": {
-          "id": "persona-groq",
+          "id": "P7Lq7FEN5u6Lz6z9",
           "name": "Groq account"
         }
       }
@@ -1255,15 +1255,15 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        3376,
+        3600,
         1392
       ],
       "id": "21b94e94-2997-4b46-ae73-88ce4ed63868",
       "name": "set_topics",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1280,15 +1280,15 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        3248,
+        3472,
         1392
       ],
       "id": "160bdeb9-2f94-477f-a8e4-75c8b175ca44",
       "name": "set_schedule",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1311,8 +1311,8 @@
       "alwaysOutputData": true,
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1329,15 +1329,15 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        3120,
+        3344,
         1392
       ],
       "id": "a2a2711d-cb2f-4cf4-8e5c-a77c95e67c84",
       "name": "unsubscribe",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1354,15 +1354,15 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        3008,
+        3232,
         1392
       ],
       "id": "182b43c4-a11d-4332-b8b3-3f832ef16213",
       "name": "resubscribe",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1379,15 +1379,15 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        2896,
+        3120,
         1392
       ],
       "id": "890b0223-4ca2-4e58-94fc-d6b4ae2e6bda",
       "name": "logout",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1404,15 +1404,15 @@
       "type": "n8n-nodes-base.postgresTool",
       "typeVersion": 2.8,
       "position": [
-        2784,
+        3008,
         1392
       ],
       "id": "8cd89135-13d2-40b3-a2a9-450bb8fea4a9",
       "name": "delete_account",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
@@ -1453,25 +1453,26 @@
       "name": "Export query",
       "credentials": {
         "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
+          "id": "odbT8Is3pC7ukGis",
+          "name": "Postgres account1"
         }
       }
     },
     {
       "parameters": {
         "fromEmail": "Persona <no-reply@persona.local>",
-        "toEmail": "={{ $json.email }}",
-        "subject": "Tes données Persona",
-        "html": "=Voici toutes les données que Persona conserve sur toi, au format JSON :\n\n{{ $json.export }}",
+        "toEmail": "={{ $('Export query').item.json.email }}",
+        "subject": "Ton export de données Persona",
+        "html": "=<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <meta name=\"color-scheme\" content=\"light only\">\n  <meta name=\"supported-color-schemes\" content=\"light\">\n  <title>Ton export de données Persona</title>\n</head>\n<body style=\"margin:0;padding:0;background-color:#f4f5f7;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#f4f5f7;\">\n    <tr>\n      <td align=\"center\" style=\"padding:40px 16px;\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width:480px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;\">\n          <tr>\n            <td style=\"padding:32px 32px 0 32px;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;color:#111827;\">\n              Persona\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:24px 32px 0 32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#374151;\">\n              Bonjour,<br><br>\n              Comme demandé, voici une copie de toutes les données que Persona conserve sur toi. Tu les trouveras dans le <strong style=\"color:#111827;\">fichier joint</strong> à cet e-mail.\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:24px 32px 0 32px;\">\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;\">\n                <tr>\n                  <td style=\"padding:16px 20px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#374151;\">\n                    <strong style=\"color:#111827;\">Ce que contient le fichier</strong><br>\n                    &bull;&nbsp;Ton compte : email, sujets d'intérêt, heure d'envoi, fuseau horaire, date de consentement<br>\n                    &bull;&nbsp;L'historique des newsletters qui t'ont été envoyées<br>\n                    &bull;&nbsp;L'historique de tes conversations avec l'assistant\n                  </td>\n                </tr>\n              </table>\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:24px 32px 0 32px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#6b7280;\">\n              Le fichier est au format JSON, un format texte standard : tu peux l'ouvrir avec n'importe quel éditeur de texte ou navigateur.\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:16px 32px 32px 32px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#6b7280;\">\n              Ce fichier contient des <strong style=\"color:#374151;\">données personnelles</strong> : ne le transfère pas et conserve-le en lieu sûr.<br><br>\n              Tu peux à tout moment modifier ou supprimer tes données depuis le chat Persona. Si tu n'es pas à l'origine de cette demande, tu peux ignorer cet e-mail.\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:20px 32px;border-top:1px solid #e5e7eb;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#9ca3af;\">\n              Cet e-mail a été envoyé automatiquement par Persona. Merci de ne pas y répondre.\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>",
         "options": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "fileAttachments": "data"
         }
       },
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        448,
+        672,
         1328
       ],
       "id": "3df9a6a7-1e4b-402c-8722-4cf85b497541",
@@ -1479,7 +1480,7 @@
       "webhookId": "8daed14e-8853-42cc-9bf0-131e7742a488",
       "credentials": {
         "smtp": {
-          "id": "persona-smtp",
+          "id": "PskZQEoyiwYtXPUJ",
           "name": "SMTP account"
         }
       }
@@ -1507,7 +1508,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        672,
+        896,
         1328
       ],
       "id": "757cda71-8d42-4366-9a66-0cb0851af007",
@@ -1549,11 +1550,29 @@
       "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
       "typeVersion": 2.2,
       "position": [
-        2624,
+        2848,
         1392
       ],
       "id": "c4198d02-a3f8-4b1e-a4eb-8cca7cda122a",
       "name": "export_data"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "export",
+        "options": {
+          "encoding": "utf8",
+          "fileName": "=persona-donnees-{{ $now.toFormat('yyyy-MM-dd') }}.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        1328
+      ],
+      "id": "636814ff-b7da-4545-baaa-62ca2ac0a98d",
+      "name": "Convert to File"
     }
   ],
   "pinData": {},
@@ -2103,7 +2122,7 @@
       "main": [
         [
           {
-            "node": "Send export email",
+            "node": "Convert to File",
             "type": "main",
             "index": 0
           }
@@ -2131,6 +2150,17 @@
           }
         ]
       ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Send export email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -2138,7 +2168,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "fd9d5526-3a3b-4d39-8429-44ec80b62779",
+  "versionId": "e5af61d5-2f81-49b2-b164-e5a683126f83",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
