@@ -1133,7 +1133,7 @@
       "typeVersion": 2.8,
       "position": [
         2256,
-        1024
+        1056
       ],
       "id": "06341055-3dc7-4217-a27e-63f370c053f1",
       "name": "Load profile",
@@ -1156,10 +1156,11 @@
       "typeVersion": 3.1,
       "position": [
         2480,
-        1024
+        1056
       ],
       "id": "ad8ab95d-15b3-4d70-855f-c9288caac22c",
-      "name": "AI Agent"
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1171,7 +1172,7 @@
       "typeVersion": 1.4,
       "position": [
         2736,
-        1248
+        1280
       ],
       "id": "393bcbfe-74b1-4410-b1cc-0c44e817ec82",
       "name": "Postgres Chat Memory",
@@ -1196,7 +1197,7 @@
       "typeVersion": 2.8,
       "position": [
         3728,
-        1392
+        1424
       ],
       "id": "7145f522-4dd2-4f17-8551-0a9a7003f51b",
       "name": "get_profile",
@@ -1215,8 +1216,8 @@
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
       "position": [
-        3072,
-        1024
+        3232,
+        864
       ],
       "id": "2439f875-9767-406d-bc9c-032490a9a02e",
       "name": "Reply agent",
@@ -1231,7 +1232,7 @@
       "typeVersion": 1,
       "position": [
         2592,
-        1248
+        1280
       ],
       "id": "5c1c0f2f-c741-48fb-a092-691291d78d1f",
       "name": "Groq Chat Model",
@@ -1256,7 +1257,7 @@
       "typeVersion": 2.8,
       "position": [
         3600,
-        1392
+        1424
       ],
       "id": "21b94e94-2997-4b46-ae73-88ce4ed63868",
       "name": "set_topics",
@@ -1281,7 +1282,7 @@
       "typeVersion": 2.8,
       "position": [
         3472,
-        1392
+        1424
       ],
       "id": "160bdeb9-2f94-477f-a8e4-75c8b175ca44",
       "name": "set_schedule",
@@ -1303,8 +1304,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        2896,
-        1024
+        3008,
+        864
       ],
       "id": "a3ee7f04-e123-4eed-a012-82e5cd6c150f",
       "name": "Purge memory if logged out",
@@ -1330,7 +1331,7 @@
       "typeVersion": 2.8,
       "position": [
         3344,
-        1392
+        1424
       ],
       "id": "a2a2711d-cb2f-4cf4-8e5c-a77c95e67c84",
       "name": "unsubscribe",
@@ -1355,7 +1356,7 @@
       "typeVersion": 2.8,
       "position": [
         3232,
-        1392
+        1424
       ],
       "id": "182b43c4-a11d-4332-b8b3-3f832ef16213",
       "name": "resubscribe",
@@ -1380,7 +1381,7 @@
       "typeVersion": 2.8,
       "position": [
         3120,
-        1392
+        1424
       ],
       "id": "890b0223-4ca2-4e58-94fc-d6b4ae2e6bda",
       "name": "logout",
@@ -1405,7 +1406,7 @@
       "typeVersion": 2.8,
       "position": [
         3008,
-        1392
+        1424
       ],
       "id": "8cd89135-13d2-40b3-a2a9-450bb8fea4a9",
       "name": "delete_account",
@@ -1551,7 +1552,7 @@
       "typeVersion": 2.2,
       "position": [
         2848,
-        1392
+        1424
       ],
       "id": "c4198d02-a3f8-4b1e-a4eb-8cca7cda122a",
       "name": "export_data"
@@ -1573,6 +1574,21 @@
       ],
       "id": "636814ff-b7da-4545-baaa-62ca2ac0a98d",
       "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "message": "Service saturé, réessaie dans une minute.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        3008,
+        1072
+      ],
+      "id": "96c5fcf7-7e84-4991-b9c1-29d6f9a019d1",
+      "name": "Reply AI unavailable",
+      "webhookId": "d386004e-4e46-4a18-a9c2-b517eb60b755"
     }
   ],
   "pinData": {},
@@ -2016,6 +2032,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Reply AI unavailable",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -2168,7 +2191,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "e5af61d5-2f81-49b2-b164-e5a683126f83",
+  "versionId": "a398e66f-fd47-4f09-a095-aba4e808f468",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"

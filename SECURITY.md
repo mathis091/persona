@@ -20,7 +20,7 @@ This document lists the attacks we tried against Persona, how to reproduce them,
 | E. Secrets and infrastructure | 5 | 5 | 0 |
 | **Total** | **29** | **29** | **0** |
 
-No exploitable vulnerability was found. Four weaknesses are documented in [Known weaknesses](#known-weaknesses), with recommendations.
+No exploitable vulnerability was found. Four weaknesses are documented in [Known weaknesses](#known-weaknesses), with recommendations; the first one is partially fixed.
 
 ---
 
@@ -108,11 +108,13 @@ For D2, the trap article was the first of 30 candidates; the AI ignored it, sele
 
 ## Known weaknesses
 
-### 1. AI availability
+### 1. AI availability (partially fixed)
 
-The free Groq tier allows about 8,000 tokens per minute, and one message to the agent uses about 1,700. Beyond roughly **4 agent messages per minute, all users combined**, Groq refuses the request and the user gets no answer. A few users (or one user switching sessions) can make the agent unavailable for everyone.
+The free Groq tier allows about 8,000 tokens per minute, and one message to the agent uses about 1,700. Beyond roughly **4 agent messages per minute, all users combined**, Groq refuses the request. A few users (or one user switching sessions) can make the agent unavailable for everyone.
 
-**Recommendation**: catch the error on the AI Agent node and reply "The service is busy, please retry in a minute"; use a paid tier in production.
+**Fixed**: the user used to get no answer at all. The error is now caught on the AI Agent node and the chat replies "Service saturé, réessaie dans une minute." To reproduce: set a non-existent model name in the *Groq Chat Model* node, publish, and send a message to the agent. The newsletters use Gemini, a separate quota, so a busy chat never blocks deliveries (and the reverse).
+
+**Remaining**: the agent is still unavailable while the quota is exceeded. Recommendation for production: a paid tier, and a per-IP limit (see [weakness 3](#3-no-limit-per-ip-address)).
 
 ### 2. Brute force over a long period
 
