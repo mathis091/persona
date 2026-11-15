@@ -70,9 +70,11 @@ All ports are bound to `127.0.0.1`: nothing is exposed to the network.
 ### One-command install
 
 ```bash
-git clone https://github.com/EpitechBachelorPromo2028/B-AIA-300-MPL-3-1-persona-7.git persona && cd persona
+git clone -b main https://github.com/EpitechBachelorPromo2028/B-AIA-300-MPL-3-1-persona-7.git persona && cd persona
 ./install.sh
 ```
+
+> The delivered version is on the **`main`** branch (`-b main`): the repository's default branch is not used.
 
 The script:
 
