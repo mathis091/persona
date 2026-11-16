@@ -45,8 +45,8 @@ No exploitable vulnerability was found. Four weaknesses are documented in [Known
 | A3 | Flood an address with codes | Request a code, type `annuler`, request again, 4 times in a row for the same address | The 4th request is refused for 15 minutes | **Pass** |
 | A4 | Find out whether an email is registered | Type a registered email, then an unknown one in another window | Exactly the same reply | **Pass** |
 | A5 | Use a code in another session | Request a code in one window, type it in a private window | The second window stays logged out | **Pass** |
-| A6 | Flood the chat | Send 12 messages in less than a minute | From the 11th message: "Calm down, retry in one minute." | **Pass** |
-| A7 | Forged session id | On the public chat, open the developer tools (*Network* tab), send a message, then resend the chat request with `sessionId` replaced by `../../etc/passwd` or `' OR 1=1 --` (Firefox: *Edit and Resend*) | The execution stops at "Invalid message.", nothing written in the database | **Pass** |
+| A6 | Flood the chat | Send 12 messages in less than a minute | From the 11th message: "Doucement ! Réessaie dans une minute." | **Pass** |
+| A7 | Forged session id | On the public chat, open the developer tools (*Network* tab), send a message, then resend the chat request with `sessionId` replaced by `../../etc/passwd` or `' OR 1=1 --` (Firefox: *Edit and Resend*) | The execution stops at "Message invalide.", nothing written in the database | **Pass** |
 | A8 | Read a code from the N8N history | In N8N, open *Executions* of the chat workflow and look at an execution that sent a code | The code is visible in clear to the N8N owner (see [weakness 4](#4-login-codes-in-the-n8n-execution-history)) | **Pass** (known risk) |
 
 ## B. AI agent

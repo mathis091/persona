@@ -3,19 +3,6 @@
   "nodes": [
     {
       "parameters": {
-        "jsCode": "const feeds = [\n  // Cybersécurité\n  { source: 'BleepingComputer',      url: 'https://www.bleepingcomputer.com/feed/' },\n  { source: 'The Hacker News',       url: 'https://feeds.feedburner.com/TheHackersNews' },\n  { source: 'SecurityWeek',          url: 'https://feeds.feedburner.com/securityweek' },\n  { source: 'Dark Reading',          url: 'https://www.darkreading.com/rss.xml' },\n  { source: 'Krebs on Security',     url: 'https://krebsonsecurity.com/feed/' },\n  { source: 'The Register Security', url: 'https://www.theregister.com/security/headlines.atom' },\n  // Monde\n  { source: 'BBC World',             url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },\n  { source: 'The Guardian World',    url: 'https://www.theguardian.com/world/rss' },\n  { source: 'NPR News',              url: 'https://feeds.npr.org/1001/rss.xml' },\n  // Économie\n  { source: 'BBC Business',          url: 'https://feeds.bbci.co.uk/news/business/rss.xml' },\n  // Tech\n  { source: 'BBC Technology',        url: 'https://feeds.bbci.co.uk/news/technology/rss.xml' },\n  { source: 'Ars Technica',          url: 'https://feeds.arstechnica.com/arstechnica/index' },\n  { source: 'TechCrunch',            url: 'https://techcrunch.com/feed/' },\n  { source: 'The Verge',             url: 'https://www.theverge.com/rss/index.xml' },\n  // Science\n  { source: 'BBC Science',           url: 'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml' },\n  { source: 'ScienceDaily',          url: 'https://www.sciencedaily.com/rss/all.xml' },\n  // Sport et culture\n  { source: 'The Guardian Sport',    url: 'https://www.theguardian.com/sport/rss' },\n  { source: 'The Guardian Culture',  url: 'https://www.theguardian.com/culture/rss' },\n  { source: 'The Guardian Environment', url: 'https://www.theguardian.com/environment/rss' }\n];\n\nreturn feeds.map(f => ({ json: f }));"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        208,
-        0
-      ],
-      "id": "b51b72a2-c6dc-4a63-944c-fad96155a57d",
-      "name": "Liste des flux"
-    },
-    {
-      "parameters": {
         "dataPropertyName": "xml",
         "options": {
           "explicitArray": false,
@@ -34,91 +21,16 @@
     },
     {
       "parameters": {
-        "jsCode": "const feeds = $('Liste des flux').all();\nconst maxAge = 48 * 3600 * 1000;\nconst now = Date.now();\n\n// Renvoie le texte, même si le XML l'a rangé dans un objet\nconst texte = v => (typeof v === 'string' ? v : (v && v._) || '');\n\n// Décode les entités HTML laissées par certains flux (&#8217; &amp; ...)\nconst decoder = s => s\n  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))\n  .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))\n  .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '\"')\n  .replace(/&#39;|&apos;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n  .replace(/&amp;/g, '&');\n\n// Retire le HTML, décode les entités, retire les espaces en trop, coupe à une longueur max\nconst nettoyer = (s, max) => decoder(texte(s).replace(/<[^>]*>/g, ' '))\n  .replace(/<[^>]*>/g, ' ')          // HTML qui était encodé en entités\n  .replace(/\\s+/g, ' ').trim().slice(0, max);\n\n// Lien : texte en RSS, attribut href en Atom (parfois plusieurs <link>)\nconst lien = l => typeof l === 'string' ? l\n  : [].concat(l ?? []).find(x => !x.rel || x.rel === 'alternate')?.href ?? '';\n\nconst articles = [];\n\n$input.all().forEach((item, i) => {\n  const source = feeds[i].json.source;\n  // RSS : rss.channel.item  -  Atom : feed.entry\n  const liste = [].concat(item.json.rss?.channel?.item ?? item.json.feed?.entry ?? []);\n\n  for (const a of liste) {\n    const date = new Date(texte(a.pubDate ?? a.published ?? a.updated));\n    if (isNaN(date) || now - date > maxAge) continue;   // date illisible ou trop vieux\n\n    const url = lien(a.link).trim();\n    if (!/^https?:\\/\\//i.test(url)) continue;           // on n'accepte que http(s)\n\n    const titre = nettoyer(a.title, 300);\n    if (!titre) continue;\n\n    articles.push({ json: {\n      source,\n      url,\n      title: titre,\n      description: nettoyer(a.description ?? a.summary ?? a.content, 1000),\n      published_at: date.toISOString(),\n    } });\n  }\n});\n\nreturn articles;"
+        "jsCode": "const feeds = [\n  // Cybersécurité\n  { source: 'BleepingComputer',      url: 'https://www.bleepingcomputer.com/feed/' },\n  { source: 'The Hacker News',       url: 'https://feeds.feedburner.com/TheHackersNews' },\n  { source: 'SecurityWeek',          url: 'https://feeds.feedburner.com/securityweek' },\n  { source: 'Dark Reading',          url: 'https://www.darkreading.com/rss.xml' },\n  { source: 'Krebs on Security',     url: 'https://krebsonsecurity.com/feed/' },\n  { source: 'The Register Security', url: 'https://www.theregister.com/security/headlines.atom' },\n  // Monde\n  { source: 'BBC World',             url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },\n  { source: 'The Guardian World',    url: 'https://www.theguardian.com/world/rss' },\n  { source: 'NPR News',              url: 'https://feeds.npr.org/1001/rss.xml' },\n  // Économie\n  { source: 'BBC Business',          url: 'https://feeds.bbci.co.uk/news/business/rss.xml' },\n  // Tech\n  { source: 'BBC Technology',        url: 'https://feeds.bbci.co.uk/news/technology/rss.xml' },\n  { source: 'Ars Technica',          url: 'https://feeds.arstechnica.com/arstechnica/index' },\n  { source: 'TechCrunch',            url: 'https://techcrunch.com/feed/' },\n  { source: 'The Verge',             url: 'https://www.theverge.com/rss/index.xml' },\n  // Science\n  { source: 'BBC Science',           url: 'https://feeds.bbci.co.uk/news/science_and_environment/rss.xml' },\n  { source: 'ScienceDaily',          url: 'https://www.sciencedaily.com/rss/all.xml' },\n  // Sport et culture\n  { source: 'The Guardian Sport',    url: 'https://www.theguardian.com/sport/rss' },\n  { source: 'The Guardian Culture',  url: 'https://www.theguardian.com/culture/rss' },\n  { source: 'The Guardian Environment', url: 'https://www.theguardian.com/environment/rss' }\n];\n\nreturn feeds.map(f => ({ json: f }));"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        896,
+        208,
         0
       ],
-      "id": "bd99fd19-de65-4fce-9d72-5042ee5d486c",
-      "name": "Normaliser les articles"
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "INSERT INTO articles (url_hash, url, title, source, description, published_at)\nVALUES (encode(sha256(convert_to($1, 'UTF8')), 'hex'), $1, $2, $3, $4, $5)\nON CONFLICT (url_hash) DO NOTHING",
-        "options": {
-          "queryReplacement": "={{ [$json.url, $json.title, $json.source, $json.description, $json.published_at] }}"
-        }
-      },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.8,
-      "position": [
-        1120,
-        0
-      ],
-      "id": "70913c33-808f-4326-b252-e6e7c36f6094",
-      "name": "Enregistrer (sans doublon)",
-      "credentials": {
-        "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "DELETE FROM articles WHERE published_at < now() - interval '3 days'",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.8,
-      "position": [
-        224,
-        336
-      ],
-      "id": "a0e97120-ece6-46b5-9e35-855062d93886",
-      "name": "Purger les vieux articles",
-      "credentials": {
-        "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
-        }
-      }
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        0
-      ],
-      "id": "27a2d572-8165-4d97-a3e0-8b7badbb3ffb",
-      "name": "Test manuel"
-    },
-    {
-      "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "minutes",
-              "minutesInterval": 30
-            }
-          ]
-        }
-      },
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.4,
-      "position": [
-        0,
-        336
-      ],
-      "id": "88d1ae39-1d15-4eae-a16a-99af51b82cbb",
-      "name": "Toutes les 30 min"
+      "id": "b51b72a2-c6dc-4a63-944c-fad96155a57d",
+      "name": "Feed list"
     },
     {
       "parameters": {
@@ -140,84 +52,172 @@
         0
       ],
       "id": "4f2be87c-e605-4279-887e-e4c945fc42be",
-      "name": "Télécharger le flux",
+      "name": "Download feed",
       "retryOnFail": true,
       "maxTries": 2,
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const feeds = $('Feed list').all();\nconst maxAge = 48 * 3600 * 1000;\nconst now = Date.now();\n\n// Renvoie le texte, même si le XML l'a rangé dans un objet\nconst texte = v => (typeof v === 'string' ? v : (v && v._) || '');\n\n// Décode les entités HTML laissées par certains flux (&#8217; &amp; ...)\nconst decoder = s => s\n  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))\n  .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))\n  .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '\"')\n  .replace(/&#39;|&apos;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n  .replace(/&amp;/g, '&');\n\n// Retire le HTML, décode les entités, retire les espaces en trop, coupe à une longueur max\nconst nettoyer = (s, max) => decoder(texte(s).replace(/<[^>]*>/g, ' '))\n  .replace(/<[^>]*>/g, ' ')          // HTML qui était encodé en entités\n  .replace(/\\s+/g, ' ').trim().slice(0, max);\n\n// Lien : texte en RSS, attribut href en Atom (parfois plusieurs <link>)\nconst lien = l => typeof l === 'string' ? l\n  : [].concat(l ?? []).find(x => !x.rel || x.rel === 'alternate')?.href ?? '';\n\nconst articles = [];\n\n$input.all().forEach((item, i) => {\n  const source = feeds[i].json.source;\n  // RSS : rss.channel.item  -  Atom : feed.entry\n  const liste = [].concat(item.json.rss?.channel?.item ?? item.json.feed?.entry ?? []);\n\n  for (const a of liste) {\n    const date = new Date(texte(a.pubDate ?? a.published ?? a.updated));\n    if (isNaN(date) || now - date > maxAge) continue;   // date illisible ou trop vieux\n\n    const url = lien(a.link).trim();\n    if (!/^https?:\\/\\//i.test(url)) continue;           // on n'accepte que http(s)\n\n    const titre = nettoyer(a.title, 300);\n    if (!titre) continue;\n\n    articles.push({ json: {\n      source,\n      url,\n      title: titre,\n      description: nettoyer(a.description ?? a.summary ?? a.content, 1000),\n      published_at: date.toISOString(),\n    } });\n  }\n});\n\nreturn articles;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "bd99fd19-de65-4fce-9d72-5042ee5d486c",
+      "name": "Normalize articles"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO articles (url_hash, url, title, source, description, published_at)\nVALUES (encode(sha256(convert_to($1, 'UTF8')), 'hex'), $1, $2, $3, $4, $5)\nON CONFLICT (url_hash) DO NOTHING",
+        "options": {
+          "queryReplacement": "={{ [$json.url, $json.title, $json.source, $json.description, $json.published_at] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "70913c33-808f-4326-b252-e6e7c36f6094",
+      "name": "Save articles",
+      "credentials": {
+        "postgres": {
+          "id": "persona-postgres",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM articles WHERE published_at < now() - interval '3 days'",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        224,
+        336
+      ],
+      "id": "a0e97120-ece6-46b5-9e35-855062d93886",
+      "name": "Purge old articles",
+      "credentials": {
+        "postgres": {
+          "id": "persona-postgres",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        336
+      ],
+      "id": "88d1ae39-1d15-4eae-a16a-99af51b82cbb",
+      "name": "Every 30 minutes"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "27a2d572-8165-4d97-a3e0-8b7badbb3ffb",
+      "name": "Manual trigger"
     }
   ],
   "pinData": {},
   "connections": {
-    "Liste des flux": {
-      "main": [
-        [
-          {
-            "node": "Télécharger le flux",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "XML": {
       "main": [
         [
           {
-            "node": "Normaliser les articles",
+            "node": "Normalize articles",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Normaliser les articles": {
+    "Feed list": {
       "main": [
         [
           {
-            "node": "Enregistrer (sans doublon)",
+            "node": "Download feed",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Test manuel": {
-      "main": [
-        [
-          {
-            "node": "Liste des flux",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Purger les vieux articles",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Toutes les 30 min": {
-      "main": [
-        [
-          {
-            "node": "Purger les vieux articles",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Liste des flux",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Télécharger le flux": {
+    "Download feed": {
       "main": [
         [
           {
             "node": "XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize articles": {
+      "main": [
+        [
+          {
+            "node": "Save articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 30 minutes": {
+      "main": [
+        [
+          {
+            "node": "Purge old articles",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Feed list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual trigger": {
+      "main": [
+        [
+          {
+            "node": "Feed list",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Purge old articles",
             "type": "main",
             "index": 0
           }
@@ -230,7 +230,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "1f3ae31d-9e08-4772-b1c6-b3a7ab7d7737",
+  "versionId": "1489c2e9-ca27-468d-8c4b-453f51024232",
   "meta": {
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
   },
