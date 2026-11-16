@@ -296,7 +296,7 @@
     },
     {
       "parameters": {
-        "message": " Une erreur est survenue, réessaie.",
+        "message": "Une erreur est survenue, réessaie.",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.chat",
@@ -416,7 +416,7 @@
       "parameters": {
         "fromEmail": "Persona <no-reply@persona.local>",
         "toEmail": "={{ $('Generate code').item.json.email }}",
-        "subject": "Persona verification code",
+        "subject": "Ton code de connexion Persona",
         "html": "=<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <meta name=\"color-scheme\" content=\"light only\">\n  <meta name=\"supported-color-schemes\" content=\"light\">\n  <title>Ton code de connexion Persona</title>\n</head>\n<body style=\"margin:0;padding:0;background-color:#f4f5f7;\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#f4f5f7;\">\n    <tr>\n      <td align=\"center\" style=\"padding:40px 16px;\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width:480px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;\">\n          <tr>\n            <td style=\"padding:32px 32px 0 32px;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;color:#111827;\">\n              Persona\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:24px 32px 0 32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#374151;\">\n              Bonjour,<br><br>\n              Voici ton code de connexion. Saisis-le dans le chat pour continuer.\n            </td>\n          </tr>\n          <tr>\n            <td align=\"center\" style=\"padding:24px 32px;\">\n              <div style=\"display:inline-block;padding:16px 28px;background-color:#f3f4f6;border:1px solid #e5e7eb;border-radius:6px;font-family:'Courier New',Courier,monospace;font-size:32px;font-weight:bold;letter-spacing:8px;color:#111827;\">\n                {{ $('Generate code').item.json.code }}\n              </div>\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:0 32px 32px 32px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#6b7280;\">\n              Ce code est valable <strong style=\"color:#374151;\">10 minutes</strong>. Ne le partage avec personne.<br><br>\n              Si tu n'es pas à l'origine de cette demande, tu peux ignorer cet e-mail.\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:20px 32px;border-top:1px solid #e5e7eb;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#9ca3af;\">\n              Cet e-mail a été envoyé automatiquement par Persona. Merci de ne pas y répondre.\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>",
         "options": {
           "appendAttribution": false
@@ -2191,7 +2191,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "e2238d46-e81e-4701-9147-543bb135c2e2",
+  "versionId": "c2698e76-72cc-421f-9eee-b88c8ac3e094",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
