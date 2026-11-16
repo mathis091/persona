@@ -197,7 +197,7 @@ docker compose exec postgres psql -U persona -d persona -c "UPDATE users SET las
 
 The dispatcher sends it within a minute (or click *Execute workflow* in **03 Dispatcher**).
 
-> No newsletter? Check that at least one article from the last 48 hours contains one of your topics and was not already sent to you, that the chosen time passed less than 15 minutes ago, and that you are not unsubscribed. In **03 Dispatcher** > *Executions*, the `selection` field of *Construire l'email* shows whether the AI (`ia`) or the fallback (`sql`) chose the articles.
+> No newsletter? Check that at least one article from the last 48 hours contains one of your topics and was not already sent to you, that the chosen time passed less than 15 minutes ago, and that you are not unsubscribed. In **03 Dispatcher** > *Executions*, the `selection` field of *Build email* shows whether the AI (`ia`) or the fallback (`sql`) chose the articles.
 
 ---
 

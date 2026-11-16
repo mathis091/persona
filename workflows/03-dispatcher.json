@@ -10,7 +10,7 @@
         400
       ],
       "id": "b8ab7350-28d7-48ef-a2b1-d56a561086b2",
-      "name": "Test manuel"
+      "name": "Manual trigger"
     },
     {
       "parameters": {
@@ -30,7 +30,7 @@
         640
       ],
       "id": "3eeea8c5-6450-4532-b16d-8e28e79bc533",
-      "name": "Chaque minute"
+      "name": "Every minute"
     },
     {
       "parameters": {
@@ -45,7 +45,7 @@
         512
       ],
       "id": "982aa897-4f1b-4cde-97f7-6713af81933a",
-      "name": "Utilisateurs à servir",
+      "name": "Users to serve",
       "credentials": {
         "postgres": {
           "id": "persona-postgres",
@@ -68,7 +68,7 @@
         512
       ],
       "id": "7a7993f8-5616-440c-97cb-93764f387f4f",
-      "name": "Articles de l'utilisateur",
+      "name": "Candidate articles",
       "credentials": {
         "postgres": {
           "id": "persona-postgres",
@@ -107,96 +107,7 @@
         512
       ],
       "id": "cdb94b31-622e-41ca-a6a5-9dad9c256c7c",
-      "name": "Des articles à envoyer ?"
-    },
-    {
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "// Protège le HTML : un titre piégé comme <script>... s'affichera en texte, jamais exécuté\nconst esc = s => String(s ?? '')\n  .replace(/&/g, '&amp;').replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\nconst d = $('Signer le lien').item.json;\nconst candidats = d.articles;\n\n// Réponse de l'IA : {\"ids\": [...], \"intro\": \"...\"} (vide si l'appel a échoué)\nlet choix = {};\ntry {\n  const brut = ($json.candidates?.[0]?.content?.parts ?? [])\n    .filter(p => !p.thought).map(p => p.text ?? '').join('');\n  choix = JSON.parse(brut);\n} catch (e) { choix = {}; }\n\n// On ne garde que des numéros valides, sans doublon : l'IA ne peut pas inventer d'article\nconst ids = [...new Set(Array.isArray(choix.ids) ? choix.ids : [])]\n  .filter(n => Number.isInteger(n) && n >= 1 && n <= candidats.length);\nconst articles = ids.length > 0\n  ? ids.slice(0, 10).map(n => candidats[n - 1])\n  : candidats.slice(0, 10);                       // secours : ordre de la requête SQL\nconst intro = ids.length > 0 && typeof choix.intro === 'string' ? choix.intro.trim() : '';\n\nconst base = $env.WEBHOOK_URL ?? 'http://localhost:5678/';\nconst lienDesinscription = `${base}webhook/unsubscribe?u=${d.user_id}&t=${d.token}`;\n\nconst lignes = articles.map(a => `\n  <tr><td style=\"padding:14px 0;border-bottom:1px solid #eeeeee\">\n    <a href=\"${esc(a.url)}\" style=\"font-size:16px;font-weight:bold;color:#1a56db;text-decoration:none\">${esc(a.title)}</a><br>\n    <span style=\"color:#888888;font-size:12px\">${esc(a.source)}</span><br>\n    <span style=\"color:#444444;font-size:14px\">${esc((a.description ?? '').slice(0, 200))}</span>\n  </td></tr>`).join('');\n\nconst html = `\n<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:auto\">\n  <h1 style=\"color:#111111\">Ton Persona du jour</h1>\n  ${intro ? `<p style=\"color:#333333;font-size:15px;line-height:1.5\">${esc(intro)}</p>` : ''}\n  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">${lignes}</table>\n  <p style=\"color:#888888;font-size:12px;margin-top:24px\">\n    Tu reçois cet email car tu t'es inscrit à Persona.\n    <a href=\"${lienDesinscription}\">Se désinscrire</a>\n  </p>\n</div>`;\n\nconst text = (intro ? intro + '\\n\\n' : '')\n  + articles.map(a => `- ${a.title} (${a.source})\\n  ${a.url}`).join('\\n\\n')\n  + `\\n\\nSe désinscrire : ${lienDesinscription}`;\n\nreturn { json: {\n  user_id: d.user_id,\n  email: d.email,\n  subject: `Ton Persona du jour : ${articles.length} article${articles.length > 1 ? 's' : ''}`,\n  html,\n  text,\n  article_count: articles.length,\n  selection: ids.length > 0 ? 'ia' : 'sql',\n} };"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        2496,
-        352
-      ],
-      "id": "cf4ccca0-edd0-4bcb-bfba-00738098b2ce",
-      "name": "Construire l'email"
-    },
-    {
-      "parameters": {
-        "fromEmail": "Persona <newsletter@persona.local>",
-        "toEmail": "={{ $json.email }}",
-        "subject": "={{ $json.subject }}",
-        "emailFormat": "both",
-        "text": "={{ $json.text }}",
-        "html": "={{ $json.html }}",
-        "options": {
-          "appendAttribution": false
-        }
-      },
-      "type": "n8n-nodes-base.emailSend",
-      "typeVersion": 2.1,
-      "position": [
-        2704,
-        352
-      ],
-      "id": "72c2a83e-56be-4a4b-8cc0-538d120d1c43",
-      "name": "Envoyer la newsletter",
-      "webhookId": "d19d1e6e-c466-4723-9c11-1c1ce6e483ea",
-      "credentials": {
-        "smtp": {
-          "id": "persona-smtp",
-          "name": "SMTP account"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "WITH maj AS (UPDATE users SET last_sent_on = (now() AT TIME ZONE timezone)::date WHERE id = $1 RETURNING id) \nINSERT INTO send_log (user_id, article_count, status)\nSELECT id, $2, 'sent' FROM maj",
-        "options": {
-          "queryReplacement": "={{ [$('Construire l\\'email').item.json.user_id, $('Construire l\\'email').item.json.article_count] }}"
-        }
-      },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.8,
-      "position": [
-        2928,
-        208
-      ],
-      "id": "b831817c-0bd4-48d4-af76-4d01920ecde1",
-      "name": "Marquer comme envoyé",
-      "credentials": {
-        "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "INSERT INTO send_log (user_id, article_count, status) VALUES ($1, 0, 'error')",
-        "options": {
-          "queryReplacement": "={{ [$(\"Construire l'email\").item.json.user_id] }}"
-        }
-      },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.8,
-      "position": [
-        2912,
-        464
-      ],
-      "id": "be14477b-1717-4f18-a0e2-1af47ef84747",
-      "name": "Noter l'échec",
-      "credentials": {
-        "postgres": {
-          "id": "persona-postgres",
-          "name": "Postgres account"
-        }
-      }
+      "name": "Has articles?"
     },
     {
       "parameters": {
@@ -211,7 +122,7 @@
         352
       ],
       "id": "d38f7cb5-2c5a-41cb-a329-276722ff4e3c",
-      "name": "Signer le lien",
+      "name": "Sign link",
       "credentials": {
         "crypto": {
           "id": "persona-crypto",
@@ -237,7 +148,7 @@
         352
       ],
       "id": "e2917198-a486-4b76-80af-8940b061b6c6",
-      "name": "Intro IA",
+      "name": "AI selection",
       "credentials": {
         "httpHeaderAuth": {
           "id": "persona-gemini",
@@ -245,110 +156,199 @@
         }
       },
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Protège le HTML : un titre piégé comme <script>... s'affichera en texte, jamais exécuté\nconst esc = s => String(s ?? '')\n  .replace(/&/g, '&amp;').replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\nconst d = $('Sign link').item.json;\nconst candidats = d.articles;\n\n// Réponse de l'IA : {\"ids\": [...], \"intro\": \"...\"} (vide si l'appel a échoué)\nlet choix = {};\ntry {\n  const brut = ($json.candidates?.[0]?.content?.parts ?? [])\n    .filter(p => !p.thought).map(p => p.text ?? '').join('');\n  choix = JSON.parse(brut);\n} catch (e) { choix = {}; }\n\n// On ne garde que des numéros valides, sans doublon : l'IA ne peut pas inventer d'article\nconst ids = [...new Set(Array.isArray(choix.ids) ? choix.ids : [])]\n  .filter(n => Number.isInteger(n) && n >= 1 && n <= candidats.length);\nconst articles = ids.length > 0\n  ? ids.slice(0, 10).map(n => candidats[n - 1])\n  : candidats.slice(0, 10);                       // secours : ordre de la requête SQL\nconst intro = ids.length > 0 && typeof choix.intro === 'string' ? choix.intro.trim() : '';\n\nconst base = $env.WEBHOOK_URL ?? 'http://localhost:5678/';\nconst lienDesinscription = `${base}webhook/unsubscribe?u=${d.user_id}&t=${d.token}`;\n\nconst lignes = articles.map(a => `\n  <tr><td style=\"padding:14px 0;border-bottom:1px solid #eeeeee\">\n    <a href=\"${esc(a.url)}\" style=\"font-size:16px;font-weight:bold;color:#1a56db;text-decoration:none\">${esc(a.title)}</a><br>\n    <span style=\"color:#888888;font-size:12px\">${esc(a.source)}</span><br>\n    <span style=\"color:#444444;font-size:14px\">${esc((a.description ?? '').slice(0, 200))}</span>\n  </td></tr>`).join('');\n\nconst html = `\n<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:auto\">\n  <h1 style=\"color:#111111\">Ton Persona du jour</h1>\n  ${intro ? `<p style=\"color:#333333;font-size:15px;line-height:1.5\">${esc(intro)}</p>` : ''}\n  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">${lignes}</table>\n  <p style=\"color:#888888;font-size:12px;margin-top:24px\">\n    Tu reçois cet email car tu t'es inscrit à Persona.\n    <a href=\"${lienDesinscription}\">Se désinscrire</a>\n  </p>\n</div>`;\n\nconst text = (intro ? intro + '\\n\\n' : '')\n  + articles.map(a => `- ${a.title} (${a.source})\\n  ${a.url}`).join('\\n\\n')\n  + `\\n\\nSe désinscrire : ${lienDesinscription}`;\n\nreturn { json: {\n  user_id: d.user_id,\n  email: d.email,\n  subject: `Ton Persona du jour : ${articles.length} article${articles.length > 1 ? 's' : ''}`,\n  html,\n  text,\n  article_count: articles.length,\n  selection: ids.length > 0 ? 'ia' : 'sql',\n} };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2496,
+        352
+      ],
+      "id": "cf4ccca0-edd0-4bcb-bfba-00738098b2ce",
+      "name": "Build email"
+    },
+    {
+      "parameters": {
+        "fromEmail": "Persona <newsletter@persona.local>",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "both",
+        "text": "={{ $json.text }}",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2704,
+        352
+      ],
+      "id": "72c2a83e-56be-4a4b-8cc0-538d120d1c43",
+      "name": "Send newsletter",
+      "webhookId": "d19d1e6e-c466-4723-9c11-1c1ce6e483ea",
+      "credentials": {
+        "smtp": {
+          "id": "persona-smtp",
+          "name": "SMTP account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH maj AS (UPDATE users SET last_sent_on = (now() AT TIME ZONE timezone)::date WHERE id = $1 RETURNING id) \nINSERT INTO send_log (user_id, article_count, status)\nSELECT id, $2, 'sent' FROM maj",
+        "options": {
+          "queryReplacement": "={{ [$('Build email').item.json.user_id, $('Build email').item.json.article_count] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2928,
+        208
+      ],
+      "id": "b831817c-0bd4-48d4-af76-4d01920ecde1",
+      "name": "Mark as sent",
+      "credentials": {
+        "postgres": {
+          "id": "persona-postgres",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO send_log (user_id, article_count, status) VALUES ($1, 0, 'error')",
+        "options": {
+          "queryReplacement": "={{ [$(\"Build email\").item.json.user_id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2928,
+        464
+      ],
+      "id": "be14477b-1717-4f18-a0e2-1af47ef84747",
+      "name": "Log failure",
+      "credentials": {
+        "postgres": {
+          "id": "persona-postgres",
+          "name": "Postgres account"
+        }
+      }
     }
   ],
   "pinData": {},
   "connections": {
-    "Chaque minute": {
+    "Manual trigger": {
       "main": [
         [
           {
-            "node": "Utilisateurs à servir",
+            "node": "Users to serve",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Test manuel": {
+    "Every minute": {
       "main": [
         [
           {
-            "node": "Utilisateurs à servir",
+            "node": "Users to serve",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Utilisateurs à servir": {
+    "Users to serve": {
       "main": [
         [
           {
-            "node": "Articles de l'utilisateur",
+            "node": "Candidate articles",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Articles de l'utilisateur": {
+    "Candidate articles": {
       "main": [
         [
           {
-            "node": "Des articles à envoyer ?",
+            "node": "Has articles?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Des articles à envoyer ?": {
+    "Has articles?": {
       "main": [
         [
           {
-            "node": "Signer le lien",
+            "node": "Sign link",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Construire l'email": {
+    "Sign link": {
       "main": [
         [
           {
-            "node": "Envoyer la newsletter",
+            "node": "AI selection",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Envoyer la newsletter": {
+    "AI selection": {
       "main": [
         [
           {
-            "node": "Marquer comme envoyé",
+            "node": "Build email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build email": {
+      "main": [
+        [
+          {
+            "node": "Send newsletter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send newsletter": {
+      "main": [
+        [
+          {
+            "node": "Mark as sent",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Noter l'échec",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Signer le lien": {
-      "main": [
-        [
-          {
-            "node": "Intro IA",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Intro IA": {
-      "main": [
-        [
-          {
-            "node": "Construire l'email",
+            "node": "Log failure",
             "type": "main",
             "index": 0
           }
@@ -361,7 +361,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "6344becd-2ef7-445c-9b23-6dd8a869841d",
+  "versionId": "eaf2f0ca-39de-4dd1-8329-1e04b6df6b1f",
   "meta": {
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
   },

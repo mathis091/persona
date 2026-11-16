@@ -4,7 +4,7 @@
     {
       "parameters": {
         "public": true,
-        "initialMessages": "Hi there! 👋\nMy name is Persona. please send your email here.",
+        "initialMessages": "Salut 👋 Je suis Persona. Envoie ton adresse email pour te connecter.",
         "options": {
           "responseMode": "responseNodes"
         }
@@ -266,7 +266,7 @@
     },
     {
       "parameters": {
-        "message": "Invalid message.",
+        "message": "Message invalide.",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.chat",
@@ -281,7 +281,7 @@
     },
     {
       "parameters": {
-        "message": "Calm down, retry in one minute.",
+        "message": "Doucement ! Réessaie dans une minute.",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.chat",
@@ -296,7 +296,7 @@
     },
     {
       "parameters": {
-        "message": "Error, please retry.",
+        "message": " Une erreur est survenue, réessaie.",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.chat",
@@ -2191,7 +2191,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "a398e66f-fd47-4f09-a095-aba4e808f468",
+  "versionId": "e2238d46-e81e-4701-9147-543bb135c2e2",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
