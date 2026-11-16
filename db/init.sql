@@ -1,10 +1,12 @@
 -- Persona : schema de la base de donnees (execute automatiquement au 1er demarrage de Postgres)
--- RGPD : on ne stocke que le minimum (email, sujets, creneau, fuseau). Pas de compte sans consentement.
+-- RGPD : on ne stocke que le minimum (email, sujets, preferences, creneau, fuseau). Pas de compte sans consentement.
 
 CREATE TABLE users (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email           TEXT NOT NULL,
     topics          TEXT[] NOT NULL DEFAULT '{}',
+    -- souhaits libres sur le contenu (ex : "plutot technique, pas de crypto"), facultatif
+    preferences     TEXT NOT NULL DEFAULT '' CHECK (char_length(preferences) <= 300),
     send_time       TIME,                           -- heure d'envoi souhaitee (heure locale du user)
     timezone        TEXT NOT NULL DEFAULT 'Europe/Paris',
     role            TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),

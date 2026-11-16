@@ -27,7 +27,7 @@ It is built with **N8N**, **PostgreSQL** and two AI models (Groq with gpt-oss-12
 |---|---|
 | **Chatbot** | Sign-up, login and settings in natural language |
 | **Passwordless login** | 6-digit code sent by email, valid for 10 minutes |
-| **Personalization** | Topics of interest (1 to 10) and delivery time in the user's own time zone |
+| **Personalization** | Topics of interest (1 to 10), optional free-text preferences ("more technical, no crypto") and delivery time in the user's own time zone |
 | **Automatic news collection** | 19 RSS/Atom feeds (world, business, tech, science, environment, sport, culture, cybersecurity) fetched every 30 minutes, without duplicates |
 | **Daily newsletter** | Up to 10 articles matching the user's topics, selected by AI (every topic represented, one article per event), with an AI-written introduction |
 | **GDPR** | Explicit consent, data export, unsubscription, account deletion, automatic purge |
@@ -156,6 +156,7 @@ The agent replies in the user's language. Once logged in, it can:
 | "what are my settings?" | Shows topics, delivery time and time zone |
 | "add artificial intelligence", "remove ransomware" | Updates the topics |
 | "send it at 6:30pm instead" | Updates the time (and the time zone if a city is given) |
+| "I prefer technical articles, no crypto" / "clear my preferences" | Updates the content preferences (300 characters max) |
 | "unsubscribe me" / "subscribe me again" | Stops / resumes deliveries, the account is kept |
 | "send me my data" | Full export by email (right of access) |
 | "supprimer mon compte" | Deletes the account and all its data (this exact phrase is required) |
@@ -169,7 +170,7 @@ The agent replies in the user's language. Once logged in, it can:
 
 1. **Collection** (every 30 minutes): the feeds are downloaded, HTML is removed, only `http(s)` links are kept, duplicates are ignored.
 2. **Candidates** (SQL): articles from the last 48 hours that the user has not received yet and that contain at least one of their topics, ranked by number of matched topics, then by date (max 5 per source, 30 candidates).
-3. **Selection** (AI): Gemini picks 6 to 10 articles among the candidates, with every topic represented and one article per event, and writes a 2-3 sentence introduction. It only returns the **numbers** of the chosen candidates: it cannot invent an article or a link.
+3. **Selection** (AI): Gemini picks 6 to 10 articles among the candidates, following the user's preferences, with every topic represented and one article per event, and writes a 2-3 sentence introduction. It only returns the **numbers** of the chosen candidates: it cannot invent an article or a link.
 4. **Fallback**: if the AI fails or returns an invalid answer, the 10 first candidates are sent, without introduction.
 
 ### Unsubscribing from an email
@@ -214,7 +215,8 @@ The dispatcher sends it within a minute (or click *Execute workflow* in **03 Dis
 
 **AI agent**
 - The AI only acts through **fixed SQL tools**: the user id comes from the session, **never from the AI**. It therefore cannot read or modify another account, nor grant itself privileges.
-- Values proposed by the AI (topics, time, time zone) are **validated in SQL**.
+- Values proposed by the AI (topics, preferences, time, time zone) are **validated in SQL**.
+- Preferences only guide the article selection: they cannot change the rules or the format of the newsletter.
 - Account deletion requires the exact phrase, checked in SQL against the user's own message.
 - User messages and article titles are treated as **data**, not instructions (prompt injection resistance).
 - Conversation memory isolated per account **and** per session, erased on logout.
@@ -237,7 +239,7 @@ The dispatcher sends it within a minute (or click *Execute workflow* in **03 Dis
 | Data | Purpose | Retention |
 |---|---|---|
 | Email | Identify the account, send the newsletter | Until the account is deleted |
-| Topics, time, time zone | Personalize the newsletter | Until the account is deleted |
+| Topics, preferences, time, time zone | Personalize the newsletter | Until the account is deleted |
 | Consent date | Proof of consent | Until the account is deleted |
 | Login code (hashed) | Login | 10 minutes |
 | Session | Know who is talking in the chat | 24 hours, then purged |
@@ -255,7 +257,7 @@ The purge runs every night in the **05 Maintenance** workflow.
 |---|---|
 | Consent | Explicit ("J'ACCEPTE") before any account creation, timestamped |
 | Access / portability | "send me my data" → JSON export by email |
-| Rectification | Change topics, delivery time, time zone |
+| Rectification | Change topics, preferences, delivery time, time zone |
 | Objection | Unsubscribe (chat or link in every email) |
 | Erasure | "supprimer mon compte" → account, sessions, memory and events deleted |
 
@@ -263,8 +265,8 @@ The purge runs every night in the **05 Maintenance** workflow.
 
 | Service | Data sent |
 |---|---|
-| **Groq** (United States) | Chat messages and profile (topics, time, time zone). **Never the email** |
-| **Google Gemini** | Article titles and summaries, and the user's topics. **Never the email** or any identifier |
+| **Groq** (United States) | Chat messages and profile (topics, preferences, time, time zone). **Never the email** |
+| **Google Gemini** | Article titles and summaries, and the user's topics and preferences. **Never the email** or any identifier |
 
 > For a deployment in Europe: inform users of these transfers outside the EU (standard contractual clauses) or switch to models hosted in the EU.
 
