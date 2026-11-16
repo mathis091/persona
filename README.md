@@ -135,6 +135,8 @@ All configuration lives in the **`.env`** file (never committed). N8N credential
 
 Open the public chat: **http://localhost:5678/webhook/e4da49cb-1dd5-44af-af4a-5bcf6eb4d2e9/chat**
 
+> A showcase page is also available at **http://localhost:8080** (animated background). It is only a different look for the same chat: it sends the messages to the same N8N webhook and contains no logic.
+
 ```
 User   hello
 Bot    Welcome to Persona! Give me your email address to log in.
@@ -279,7 +281,7 @@ The purge runs every night in the **05 Maintenance** workflow.
 | A change in the `.env` is ignored | `docker compose up -d` (not `restart`) |
 | *Workflow is not active and cannot be executed* | The modified workflow was not republished: click **Publish** |
 | A change in N8N does not apply to the chat or the webhook | Automatic executions use the **published** version: republish |
-| Port already in use (5678, 5432, 8025) | Stop the service using it, or change the port in `docker-compose.yml` |
+| Port already in use (5678, 5432, 8025, 8080) | Stop the service using it, or change the port in `docker-compose.yml` |
 | No email received | Every email is caught by Mailpit: http://localhost:8025 |
 | Start from scratch | `docker compose down -v` then `./install.sh` (**erases all data**) |
 
