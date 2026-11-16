@@ -95,4 +95,5 @@ printf '\n\033[1;32m✅ Persona est installé !\033[0m\n\n'
 echo "  1. Crée ton compte N8N  : http://localhost:5678"
 echo "  2. Parle au chat        : http://localhost:5678/webhook/${chat_id}/chat"
 echo "  3. Lis tes emails       : http://localhost:8025  (Mailpit, fausse boîte mail)"
+echo "    (Page de démo du chat : http://localhost:8080)"
 echo
