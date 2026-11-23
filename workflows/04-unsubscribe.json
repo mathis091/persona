@@ -1,0 +1,419 @@
+{
+  "name": "04-unsubscribe",
+  "nodes": [
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "unsubscribe",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "073c1aec-2fef-41ad-bf88-ed9d3305d3f9",
+      "name": "Webhook",
+      "webhookId": "c86f3bf0-cf74-4642-99be-770fb3b3fb68"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const crypto = require('crypto');\nconst { u, t, expected, confirm } = $json;\n\n// Formats stricts : un UUID, et une signature de 64 caractères hexadécimaux\nconst isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(u ?? '');\nconst isHex  = /^[0-9a-f]{64}$/i.test(t ?? '');\n\n// Comparaison en temps constant (même principe que pour les codes de connexion)\nconst valid = isUuid && isHex\n  && crypto.timingSafeEqual(Buffer.from(t.toLowerCase(), 'hex'), Buffer.from(expected, 'hex'));\n\nreturn { json: { u, t, confirm, valid } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "a2ced8c1-57f9-4c2c-8705-857f1d1f5328",
+      "name": "Check signature"
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "value": "={{ String($json.u ?? '') }}",
+        "dataPropertyName": "expected"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        496,
+        0
+      ],
+      "id": "80a35aaf-4385-43df-b37c-6db80152998a",
+      "name": "Sign",
+      "credentials": {
+        "crypto": {
+          "id": "persona-crypto",
+          "name": "Crypto account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "83de45da-5fe2-4b25-82e5-a67ea9649c6b",
+              "name": "u",
+              "value": "={{ $json.query.u }}",
+              "type": "string"
+            },
+            {
+              "id": "fcff806b-a357-4da9-9254-5af261e57e6f",
+              "name": "t",
+              "value": "={{ $json.query.t }}",
+              "type": "string"
+            },
+            {
+              "id": "37d70462-9031-434b-b7a0-123543a7dbc6",
+              "name": "confirm",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        -112
+      ],
+      "id": "cee3a32b-4fb4-4fd7-878b-ab71232eb55e",
+      "name": "Read GET"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "83de45da-5fe2-4b25-82e5-a67ea9649c6b",
+              "name": "u",
+              "value": "={{ $json.body.u }}",
+              "type": "string"
+            },
+            {
+              "id": "fcff806b-a357-4da9-9254-5af261e57e6f",
+              "name": "t",
+              "value": "={{ $json.body.t }}",
+              "type": "string"
+            },
+            {
+              "id": "37d70462-9031-434b-b7a0-123543a7dbc6",
+              "name": "confirm",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        112
+      ],
+      "id": "0aa57acf-2558-4f47-8dca-2bf5d275e29b",
+      "name": "Read POST"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ce1d295f-0ece-47a1-a284-9a6e9e812c33",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        944,
+        0
+      ],
+      "id": "df11ec1d-12a0-447f-875e-dd3c218a68a2",
+      "name": "If valid"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!doctype html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"robots\" content=\"noindex\">\n<title>Persona</title>\n<style>\n  :root { --bg:#f4f5f7; --card:#fff; --text:#1d2129; --muted:#5f6672; --accent:#3b5bdb; --danger:#c92a2a; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg:#14161a; --card:#1e2127; --text:#e8eaed; --muted:#9aa0a8; --accent:#748ffc; --danger:#ff6b6b; }\n  }\n  * { box-sizing: border-box; }\n  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px;\n         background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, \"Segoe UI\", sans-serif; }\n  .card { width:100%; max-width:420px; background:var(--card); border-radius:14px; padding:32px 28px;\n          box-shadow:0 4px 24px rgba(0,0,0,.08); text-align:center; }\n  .brand { font-weight:700; letter-spacing:.04em; color:var(--accent); margin-bottom:18px; }\n  .icon { font-size:40px; margin-bottom:8px; }\n  h1 { font-size:22px; margin:0 0 10px; }\n  p { color:var(--muted); margin:0 0 22px; }\n  button { width:100%; padding:12px; border:0; border-radius:10px; background:var(--accent); color:#fff;\n           font:600 16px system-ui, sans-serif; cursor:pointer; }\n  button:hover { filter:brightness(1.08); }\n  .error h1 { color:var(--danger); }\n</style>\n</head>\n\n<body>\n  <main class=\"card error\">\n    <div class=\"brand\">PERSONA</div>\n    <div class=\"icon\">⚠️</div>\n    <h1>Lien invalide</h1>\n    <p>Ce lien de désinscription est invalide ou incomplet. Tu peux aussi te désinscrire directement depuis le chat Persona.</p>\n  </main>\n</body>\n</html>",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1232,
+        144
+      ],
+      "id": "a98f3e75-424a-41f1-a4a3-79468503e364",
+      "name": "Respond invalid"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<!doctype html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"robots\" content=\"noindex\">\n<title>Persona</title>\n<style>\n  :root { --bg:#f4f5f7; --card:#fff; --text:#1d2129; --muted:#5f6672; --accent:#3b5bdb; --danger:#c92a2a; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg:#14161a; --card:#1e2127; --text:#e8eaed; --muted:#9aa0a8; --accent:#748ffc; --danger:#ff6b6b; }\n  }\n  * { box-sizing: border-box; }\n  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px;\n         background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, \"Segoe UI\", sans-serif; }\n  .card { width:100%; max-width:420px; background:var(--card); border-radius:14px; padding:32px 28px;\n          box-shadow:0 4px 24px rgba(0,0,0,.08); text-align:center; }\n  .brand { font-weight:700; letter-spacing:.04em; color:var(--accent); margin-bottom:18px; }\n  .icon { font-size:40px; margin-bottom:8px; }\n  h1 { font-size:22px; margin:0 0 10px; }\n  p { color:var(--muted); margin:0 0 22px; }\n  button { width:100%; padding:12px; border:0; border-radius:10px; background:var(--accent); color:#fff;\n           font:600 16px system-ui, sans-serif; cursor:pointer; }\n  button:hover { filter:brightness(1.08); }\n  .error h1 { color:var(--danger); }\n</style>\n</head>\n\n<body>\n  <main class=\"card\">\n    <div class=\"brand\">PERSONA</div>\n    <div class=\"icon\">📭</div>\n    <h1>Se désinscrire ?</h1>\n    <p>Tu ne recevras plus la newsletter. Ton compte et tes préférences sont conservés : tu pourras te réinscrire depuis le chat.</p>\n    <form method=\"POST\" action=\"unsubscribe\">\n      <input type=\"hidden\" name=\"u\" value=\"{{ $json.u }}\">\n      <input type=\"hidden\" name=\"t\" value=\"{{ $json.t }}\">\n      <button type=\"submit\">Confirmer la désinscription</button>\n    </form>\n  </main>\n</body>\n</html>",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1552,
+        0
+      ],
+      "id": "b1cc7da0-f8cd-4f75-a07c-8239373b72c6",
+      "name": "Respond confirm page"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8acf0dc6-adab-449d-906f-95743afed3f8",
+              "leftValue": "={{ $json.confirm }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1232,
+        -16
+      ],
+      "id": "63038229-4495-4ca0-bc02-469e8dd0059f",
+      "name": "If confirm"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE users SET unsubscribed_at = COALESCE(unsubscribed_at, now())\nWHERE id = $1::uuid\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [ $json.u ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1552,
+        -176
+      ],
+      "id": "e8eacc78-74bd-4536-9814-a501dd625109",
+      "name": "Unsubscribe",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "persona-postgres",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!doctype html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"robots\" content=\"noindex\">\n<title>Persona</title>\n<style>\n  :root { --bg:#f4f5f7; --card:#fff; --text:#1d2129; --muted:#5f6672; --accent:#3b5bdb; --danger:#c92a2a; }\n  @media (prefers-color-scheme: dark) {\n    :root { --bg:#14161a; --card:#1e2127; --text:#e8eaed; --muted:#9aa0a8; --accent:#748ffc; --danger:#ff6b6b; }\n  }\n  * { box-sizing: border-box; }\n  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px;\n         background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, \"Segoe UI\", sans-serif; }\n  .card { width:100%; max-width:420px; background:var(--card); border-radius:14px; padding:32px 28px;\n          box-shadow:0 4px 24px rgba(0,0,0,.08); text-align:center; }\n  .brand { font-weight:700; letter-spacing:.04em; color:var(--accent); margin-bottom:18px; }\n  .icon { font-size:40px; margin-bottom:8px; }\n  h1 { font-size:22px; margin:0 0 10px; }\n  p { color:var(--muted); margin:0 0 22px; }\n  button { width:100%; padding:12px; border:0; border-radius:10px; background:var(--accent); color:#fff;\n           font:600 16px system-ui, sans-serif; cursor:pointer; }\n  button:hover { filter:brightness(1.08); }\n  .error h1 { color:var(--danger); }\n</style>\n</head>\n\n<body>\n  <main class=\"card\">\n    <div class=\"brand\">PERSONA</div>\n    <div class=\"icon\">✅</div>\n    <h1>C'est fait</h1>\n    <p>Tu ne recevras plus la newsletter Persona. Pour te réinscrire, il suffit de le demander dans le chat.</p>\n  </main>\n</body>\n</html>",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1808,
+        -176
+      ],
+      "id": "6d11f41a-d3b4-42ed-ba4d-f8418aa01796",
+      "name": "Respond done"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read GET",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read POST",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign": {
+      "main": [
+        [
+          {
+            "node": "Check signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read GET": {
+      "main": [
+        [
+          {
+            "node": "Sign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read POST": {
+      "main": [
+        [
+          {
+            "node": "Sign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check signature": {
+      "main": [
+        [
+          {
+            "node": "If valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If valid": {
+      "main": [
+        [
+          {
+            "node": "If confirm",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If confirm": {
+      "main": [
+        [
+          {
+            "node": "Unsubscribe",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond confirm page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsubscribe": {
+      "main": [
+        [
+          {
+            "node": "Respond done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "229b0366-74ac-44c4-ab55-100ab8122608",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
+  },
+  "nodeGroups": [],
+  "id": "dMoQ24K825ea65oo",
+  "tags": []
+}

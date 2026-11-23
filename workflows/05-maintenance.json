@@ -1,0 +1,72 @@
+{
+  "name": "05-maintenance",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 3
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c7f6b75c-3a91-44c3-9801-2341415c6220",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH\ndel_users AS (\n  DELETE FROM users\n  WHERE created_at < now() - interval '7 days'\n    AND (cardinality(topics) = 0 OR send_time IS NULL)\n  RETURNING id\n),\ndel_sessions AS (\n  DELETE FROM sessions WHERE expires_at < now() RETURNING session_id\n),\ndel_memory AS (\n  DELETE FROM n8n_chat_histories h\n  WHERE split_part(h.session_id, ':', 1) IN (SELECT id::text FROM del_users)\n     OR NOT EXISTS (\n       SELECT 1 FROM sessions s\n       WHERE s.session_id = split_part(h.session_id, ':', 2)\n         AND s.status = 'authenticated' AND s.expires_at > now()\n     )\n  RETURNING 1\n),\ndel_rate AS (\n  DELETE FROM rate_events WHERE at < now() - interval '1 day' RETURNING 1\n)\nSELECT (SELECT count(*) FROM del_users)::int    AS users,\n       (SELECT count(*) FROM del_sessions)::int AS sessions,\n       (SELECT count(*) FROM del_memory)::int   AS memory,\n       (SELECT count(*) FROM del_rate)::int     AS rate_events;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a441399b-9e37-4164-9240-cd87b9915537",
+      "name": "Purge",
+      "credentials": {
+        "postgres": {
+          "id": "persona-postgres",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Purge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4ae01bc6-4d30-488f-a067-006ead7e2fb3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c5d49cf3305483162f1dfa0a1ff09e66f423777f596692df048be22c16123416"
+  },
+  "nodeGroups": [],
+  "id": "ZwlePvjEhHxKQyyF",
+  "tags": []
+}

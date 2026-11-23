@@ -2,11 +2,14 @@
 # Lancer : cp .env.example .env  (puis remplir)  &&  docker compose up -d
 services:
   n8n:
-    image: n8nio/n8n:latest
+    image: n8nio/n8n:2.46.4
     restart: unless-stopped
     ports:
       - "127.0.0.1:5678:5678"
     environment:
+      # RGPD : l'historique des executions (codes, emails, messages) est efface apres 3 jours
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=72
       - GENERIC_TIMEZONE=${TZ:-Europe/Paris}
       - TZ=${TZ:-Europe/Paris}
       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
@@ -17,8 +20,22 @@ services:
       # Le noeud Code peut lire les variables d'environnement (utile pour la cle de signature)
       - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
       - PERSONA_SIGNING_SECRET=${PERSONA_SIGNING_SECRET}
+      # Le noeud Code peut utiliser le module crypto (codes de connexion aleatoires + HMAC)
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      # Les secrets des credentials N8N viennent du .env (jamais saisis dans l'UI, jamais dans les exports)
+      - >-
+        CREDENTIALS_OVERWRITE_DATA={
+        "postgres": {"host": "postgres", "port": 5432, "database": "${POSTGRES_DB:-persona}", "user": "${POSTGRES_USER:-persona}", "password": "${POSTGRES_PASSWORD}"},
+        "crypto": {"hmacSecret": "${PERSONA_LINK_SECRET}"},
+        "groqApi": {"apiKey": "${GROQ_API_KEY}"},
+        "httpHeaderAuth": {"name": "x-goog-api-key", "value": "${GEMINI_API_KEY}"},
+        "smtp": {"host": "mailpit", "port": 1025, "secure": false}
+        }
     volumes:
       - n8n_data:/home/node/.n8n
+      # Workflows + credentials vides (sans secret) a importer avec la CLI N8N (cf. README)
+      - ./workflows:/import/workflows:ro
+      - ./n8n/credentials.json:/import/credentials.json:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -48,6 +65,18 @@ services:
     ports:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
+
+  # Page de demo (vitrine) : http://localhost:8080, parle au meme webhook que le chat N8N
+  web:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./web/index.html:/usr/share/nginx/html/index.html:ro
+      - ./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - n8n
 
 volumes:
   n8n_data:
